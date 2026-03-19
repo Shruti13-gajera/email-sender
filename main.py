@@ -46,11 +46,12 @@ from datetime import datetime, date
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from dotenv import load_dotenv
-load_dotenv()
+load_dotenv(override=True)
 from groq import Groq
 
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+print("*"*100,GROQ_API_KEY)
 MY_EMAIL = os.getenv("MY_EMAIL")
 MY_PASSWORD = os.getenv("MY_PASSWORD")
 
