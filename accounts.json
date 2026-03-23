@@ -4,7 +4,6 @@
     "password": "Darshan@3051",
     "name": "Darsh",
     "company": "Advait Lab",
-    "website": "https://advaitlab.cloud",
     "warmup_start_date": "2026-03-18"
   },
   {
@@ -12,7 +11,27 @@
     "password": "Darshan@3051",
     "name": "Darsh",
     "company": "Advait Lab",
-    "website": "https://advaitlab.cloud",
+    "warmup_start_date": "2026-03-19"
+  },
+  {
+    "email": "emilycarter@rebbitai.com",
+    "password": "Emily@3051",
+    "name": "EMILY",
+    "company": "REBBIT.AI",
+    "warmup_start_date": "2026-03-19"
+  },
+  {
+    "email": "naomilucas@rebbitai.com",
+    "password": "Naomi@3051",
+    "name": "Naomi",
+    "company": "rebbit.ai",
+    "warmup_start_date": "2026-03-19"
+  },
+  {
+    "email": "james@rebbitai.com",
+    "password": "James@3051",
+    "name": "James",
+    "company": "REBBIT.AI",
     "warmup_start_date": "2026-03-19"
   }
 ]
