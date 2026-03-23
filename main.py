@@ -1,37 +1,34 @@
 """
 ==============================================================
-  HOSTINGER EMAIL SENDER — GROQ AI + CSV + ANTI-SPAM
+  MULTI-DOMAIN EMAIL WARM-UP — GROQ AI + SMART ANTI-SPAM
 ==============================================================
 
-WHAT THIS DOES:
-  - Reads recipients from your CSV (Name + Email columns)
-  - Uses Groq AI to generate a UNIQUE email for every person
-  - Sends from your ONE Hostinger account
-  - Built-in warm-up ramp: slow start, increases each week
-  - Anti-spam: random delays, human-like timing, plain text only
-  - Auto-logs every send to sent_log.csv
+FEATURES:
+  ✅ Multi-domain parallel — one thread per domain
+  ✅ Same-domain accounts run SEQUENTIALLY (never parallel)
+  ✅ Cross-domain accounts rotate randomly between emails
+  ✅ 4 emails/day → 40 emails/day over 35 days (linear ramp)
+  ✅ AI-generated unique cold mails via Groq
+  ✅ Conversation threading — reply-aware follow-up emails
+  ✅ Randomized delays, natural pacing, jitter everywhere
+  ✅ Smart retry: timeout ≠ permanent failure
+  ✅ SMTP reconnect regularly — don't hold stale connections
+  ✅ Server pressure detection (slow down on 4xx/throttle)
+  ✅ Spam-word filter on every generated email
+  ✅ Per-account daily state + CSV progress tracking
+  ✅ Full send log per account
 
-SETUP CHECKLIST (do once):
----------------------------
-1. Hostinger DNS — add these records in Hostinger panel:
-   → Domains → advaitlab.cloud → DNS Zone Manager
+PARALLEL STRATEGY:
+  Domain A: [a1@domainA, a2@domainA, a3@domainA] → sequential inside
+  Domain B: [b1@domainB, b2@domainB]              → sequential inside
+  Domain C: [c1@domainC]                           → sequential inside
+  ↑ All domains run in PARALLEL threads simultaneously
 
-   SPF  : Type=TXT  Host=@
-          Value= v=spf1 include:hostinger.com ~all
+RAMP:
+  Day 1  → 4  emails / account / day
+  Day 35 → 40 emails / account / day
+  Linear interpolation between.
 
-   DMARC: Type=TXT  Host=_dmarc
-          Value= v=DMARC1; p=none; rua=mailto:reachtodarsh@advaitlab.cloud
-
-   DKIM : Hostinger → Email → Email Accounts → your account → DKIM
-          Copy the record they show → add to DNS
-
-2. Get your Groq API key free at: https://console.groq.com
-   Paste it in GROQ_API_KEY below
-
-3. Set your CSV path in CSV_FILE_PATH below
-   CSV must have columns: Name, Email
-
-4. Run once per day — script stops at daily limit automatically
 ==============================================================
 """
 
@@ -43,106 +40,135 @@ import re
 import os
 import json
 import threading
+import logging
 from datetime import datetime, date
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+from collections import defaultdict
 from dotenv import load_dotenv
+
 load_dotenv(override=True)
 from groq import Groq
 
-
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-ACCOUNTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "accounts.json")
-
 # ================================================================
-# 🔑  FILL THESE — ONLY SECTION YOU NEED TO EDIT
+# 🔑  CONFIGURATION
 # ================================================================
 
-MY_NAME     = "Darsh"
-COMPANY     = "Advait Lab"
-WEBSITE     = "https://advaitlab.cloud"
-            # ← Get free at console.groq.com
-GROQ_MODEL   = "llama-3.1-8b-instant"
+GROQ_API_KEY  = os.getenv("GROQ_API_KEY")
+GROQ_MODEL    = "llama-3.1-8b-instant"
 
-# Your CSV file — must have columns: Name, Email
-CSV_FILE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "book.csv")
+BASE_DIR      = os.path.dirname(os.path.abspath(__file__))
+ACCOUNTS_FILE = os.path.join(BASE_DIR, "accounts.json")
+CSV_FILE_PATH = os.path.join(BASE_DIR, "book.csv")
+LOGS_DIR      = os.path.join(BASE_DIR, "logs")
+FAILED_FILE   = os.path.join(BASE_DIR, "failed_emails.txt")
+DNS_FILE      = os.path.join(BASE_DIR, "do_not_send.txt")
 
-# When you FIRST run this script, set this to today's date
-# Format: YYYY-MM-DD  e.g. "2025-06-10"
-WARMUP_START_DATE = "2026-03-18"   # ← Change to today's date
+os.makedirs(LOGS_DIR, exist_ok=True)
+
+# ── Ramp config ──
+RAMP_START_EMAILS = 4    # emails per account on day 1
+RAMP_END_EMAILS   = 40   # emails per account on day 35
+RAMP_DAYS         = 35
+
+# ── Timing config ──
+MIN_DELAY_SEC     = 240   # 4 min min between emails
+MAX_DELAY_SEC     = 600   # 10 min max
+LONG_BREAK_EVERY  = 3     # long break after N emails
+LONG_BREAK_MIN    = 900   # 15 min
+LONG_BREAK_MAX    = 1800  # 30 min
+
+# ── Retry config ──
+MAX_RETRIES       = 3
+RETRY_WAIT_MIN    = 45
+RETRY_WAIT_MAX    = 120
+TIMEOUT_WAIT_MIN  = 30    # timeout errors get shorter wait (not permanent)
+TIMEOUT_WAIT_MAX  = 90
+RECONNECT_EVERY   = 5     # reconnect SMTP every N sends
+
+# ── Spam words to reject in generated emails ──
+SPAM_WORDS = [
+    "free money", "earn $$$", "guaranteed results", "risk-free",
+    "act now", "limited time offer", "100% free", "click here",
+    "buy now", "winner", "congratulations!!!", "unsubscribe",
+    "opt-out", "make money", "cash bonus", "double your",
+    "earn extra", "no cost", "once in a lifetime", "special promotion",
+    "discount", "offer expires", "urgent", "immediate action",
+    "final notice", "last chance", "don't miss out", "exclusive deal",
+    "million dollars", "lottery", "prize", "won a", "you've been selected",
+    "satisfaction guaranteed", "no risk", "money back", "investment opportunity",
+    "work from home", "be your own boss", "passive income",
+]
 
 # ================================================================
-# ⚙️  WARM-UP SCHEDULE — auto increases each day
-#     Day 1: 4/day  →  Day 28: 100/day
+# 🪵  LOGGING SETUP
 # ================================================================
 
-# ================================================================
-# 🛡️  ANTI-SPAM TIMING — do not reduce these
-# ================================================================
-MIN_DELAY_SEC = 300    # 4 min minimum between emails
-MAX_DELAY_SEC = 480   # 10 min maximum between emails
-
-LONG_BREAK_AFTER = 2  # take a long break after every 4 emails
-LONG_BREAK_MIN   = 900   # 15 min
-LONG_BREAK_MAX   = 1800  # 30 min
-
-MAX_RETRIES = 3
-RETRY_WAIT_MIN = 45
-RETRY_WAIT_MAX = 120
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(threadName)s] %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+    handlers=[
+        logging.StreamHandler(),
+        logging.FileHandler(os.path.join(LOGS_DIR, "warmup_master.log"), encoding="utf-8"),
+    ]
+)
+log = logging.getLogger(__name__)
 
 # ================================================================
-# 📁  LOG + STATE FILES — stored in logs/ subfolder
+# 🔧  UTILITIES
 # ================================================================
-FAILED_FILE      = "failed_emails.txt"
-DO_NOT_SEND_FILE = "do_not_send.txt"
-
-_LOGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
-os.makedirs(_LOGS_DIR, exist_ok=True)
 
 def _safe(email):
     return re.sub(r'[^\w@._-]', '_', email)
 
-def STATE_FILE(email):    return os.path.join(_LOGS_DIR, f"state_{_safe(email)}.json")
-def PROGRESS_FILE(email): return os.path.join(_LOGS_DIR, f"progress_{_safe(email)}.json")
-def SENT_LOG_FILE(email): return os.path.join(_LOGS_DIR, f"sent_log_{_safe(email)}.csv")
+def state_file(email):    return os.path.join(LOGS_DIR, f"state_{_safe(email)}.json")
+def progress_file(email): return os.path.join(LOGS_DIR, f"progress_{_safe(email)}.json")
+def sent_log_file(email): return os.path.join(LOGS_DIR, f"sent_log_{_safe(email)}.csv")
+def convo_file(recv_email): return os.path.join(LOGS_DIR, f"convo_{_safe(recv_email)}.json")
+
+def domain_of(email: str) -> str:
+    return email.strip().lower().split("@")[-1]
+
+def is_valid_email(email):
+    return bool(re.match(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$", email or ""))
+
+def load_set(filepath):
+    if not os.path.exists(filepath):
+        return set()
+    with open(filepath, encoding="utf-8") as f:
+        return {l.strip().lower() for l in f if l.strip()}
+
+def add_to_failed(email):
+    with open(FAILED_FILE, "a", encoding="utf-8") as f:
+        f.write(email.lower().strip() + "\n")
+
+def jitter(base, pct=0.15):
+    """Add ±pct random jitter to a base value."""
+    return base * (1 + random.uniform(-pct, pct))
 
 # ================================================================
-# 🔌  SMTP SETTINGS — Hostinger SSL, do not change
+# 📅  RAMP SCHEDULE
 # ================================================================
-SMTP_HOST = "smtp.hostinger.com"
-SMTP_PORT = 465
 
-# ================================================================
-# 📂  LOAD ACCOUNTS
-# ================================================================
-def load_accounts():
-    with open(ACCOUNTS_FILE, encoding="utf-8") as f:
-        accounts = json.load(f)
-    required = {"email", "password", "warmup_start_date"}
-    for i, acc in enumerate(accounts):
-        missing = required - set(acc.keys())
-        if missing:
-            raise ValueError(f"Account #{i+1} missing: {missing}")
-    return accounts
-
-# ================================================================
-# 📅  DAY DETECTION
-# ================================================================
-def get_day(warmup_start_date):
+def get_day(warmup_start_date: str) -> int:
     start = datetime.strptime(warmup_start_date, "%Y-%m-%d").date()
     days  = (date.today() - start).days
-    return max(1, min(28, days + 1))
+    return max(1, min(RAMP_DAYS, days + 1))
 
-def get_daily_limit(warmup_start_date):
+def get_daily_limit(warmup_start_date: str) -> int:
     day = get_day(warmup_start_date)
-    return int(4 + round((day - 1) * 96 / 27))
+    # Linear: day 1 → RAMP_START, day RAMP_DAYS → RAMP_END
+    limit = RAMP_START_EMAILS + (RAMP_END_EMAILS - RAMP_START_EMAILS) * (day - 1) / (RAMP_DAYS - 1)
+    return int(round(limit))
 
 # ================================================================
-# 💾  DAILY STATE  (resets every midnight, per account)
+# 💾  DAILY STATE
 # ================================================================
+
 def load_daily_state(email):
     today = date.today().isoformat()
-    sf = STATE_FILE(email)
+    sf = state_file(email)
     if os.path.exists(sf):
         with open(sf) as f:
             s = json.load(f)
@@ -151,65 +177,72 @@ def load_daily_state(email):
     return {"date": today, "sent": 0}
 
 def save_daily_state(email, s):
-    with open(STATE_FILE(email), "w") as f:
+    with open(state_file(email), "w") as f:
         json.dump(s, f)
 
 # ================================================================
-# 📌  CSV PROGRESS  (per account)
+# 📌  CSV PROGRESS
 # ================================================================
+
 def load_progress(email):
-    pf = PROGRESS_FILE(email)
+    pf = progress_file(email)
     if os.path.exists(pf):
         with open(pf) as f:
             return json.load(f)
     return {"last_index": 0}
 
 def save_progress(email, index):
-    with open(PROGRESS_FILE(email), "w") as f:
+    with open(progress_file(email), "w") as f:
         json.dump({"last_index": index}, f)
 
 # ================================================================
-# 📝  LOGGING (per account)
+# 📝  CONVERSATION TRACKING
 # ================================================================
-def log_send(acc_email, name, email, subject, status, reason=""):
-    logfile = SENT_LOG_FILE(acc_email)
-    exists = os.path.exists(logfile)
+
+def load_convo(recv_email):
+    """Load conversation history for a recipient (for reply-aware emails)."""
+    cf = convo_file(recv_email)
+    if os.path.exists(cf):
+        with open(cf) as f:
+            return json.load(f)
+    return {"emails_sent": 0, "last_response": None, "response_text": None}
+
+def save_convo(recv_email, data):
+    with open(convo_file(recv_email), "w") as f:
+        json.dump(data, f, indent=2)
+
+def record_response(recv_email, response_text):
+    """Call this when you receive a reply from a recipient."""
+    convo = load_convo(recv_email)
+    convo["last_response"]  = datetime.now().isoformat()
+    convo["response_text"]  = response_text
+    save_convo(recv_email, convo)
+    log.info(f"  📨 Response recorded for {recv_email}")
+
+# ================================================================
+# 📝  SEND LOGGING
+# ================================================================
+
+def log_send(acc_email, name, recv_email, subject, status, reason=""):
+    logfile = sent_log_file(acc_email)
+    exists  = os.path.exists(logfile)
     with open(logfile, "a", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         if not exists:
             w.writerow(["Time", "Name", "Email", "Subject", "Status", "Reason"])
         w.writerow([datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    name, email, subject, status, reason])
-
-# ================================================================
-# 📂  LOAD SUPPRESSION LISTS
-# ================================================================
-def load_set(filepath):
-    if not os.path.exists(filepath):
-        return set()
-    with open(filepath, encoding="utf-8") as f:
-        return {line.strip().lower() for line in f if line.strip()}
-
-def add_to_failed(email):
-    with open(FAILED_FILE, "a", encoding="utf-8") as f:
-        f.write(email.lower().strip() + "\n")
-
-# ================================================================
-# ✅  EMAIL VALIDATION
-# ================================================================
-def is_valid_email(email):
-    if not email:
-        return False
-    return bool(re.match(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$", email))
+                    name, recv_email, subject, status, reason])
 
 # ================================================================
 # 📂  LOAD CSV CONTACTS
 # ================================================================
+
 def load_contacts():
     contacts = []
     with open(CSV_FILE_PATH, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
-        if not reader.fieldnames or not {"Name", "Email"}.issubset(set(reader.fieldnames)):
+        required = {"Name", "Email"}
+        if not required.issubset(set(reader.fieldnames or [])):
             raise ValueError("CSV must have columns: Name, Email")
         for i, row in enumerate(reader):
             name  = (row.get("Name")  or "").strip()
@@ -220,116 +253,314 @@ def load_contacts():
     return contacts
 
 # ================================================================
-# 🤖  GROQ — GENERATE UNIQUE EMAIL
-#     Called fresh for EVERY recipient → always different
+# 📂  LOAD ACCOUNTS + GROUP BY DOMAIN
 # ================================================================
-def generate_email(recipient_name, my_name, company, website):
-    client = Groq(api_key=GROQ_API_KEY)
 
-    # Random style so every email sounds different
-    styles = [
-        "warm and friendly",
-        "professional and concise",
-        "cheerful and upbeat",
-        "thoughtful and genuine",
-        "simple and sincere",
-        "casual and conversational",
-        "polite and respectful",
-    ]
-    # Random topic so content is different
-    topics = [
-        "a general friendly greeting and check-in",
-        "sharing a positive thought for their day",
-        f"a warm introduction from {my_name} at {company}",
-        "a simple hello and hoping they are doing well",
-        "a brief note to stay in touch",
-        "a genuine message wishing them a great week",
-        "a short personal note about connecting",
-    ]
+def load_accounts():
+    with open(ACCOUNTS_FILE, encoding="utf-8") as f:
+        accounts = json.load(f)
+    required = {"email", "password", "warmup_start_date"}
+    for i, acc in enumerate(accounts):
+        missing = required - set(acc.keys())
+        if missing:
+            raise ValueError(f"Account #{i+1} missing fields: {missing}")
+    return accounts
 
-    style = random.choice(styles)
-    topic = random.choice(topics)
-
-    prompt = f"""Write a short plain-text email to {recipient_name}.
-
-Topic: {topic}
-Style: {style}
-Length: 60 to 90 words only
-Tone: human, genuine, natural
-
-STRICT RULES:
-- Write ONLY the email body — no subject line, no "Here is the email:" preamble
-- Address {recipient_name} by name naturally in the email
-- No sales language, no offers, no promotions, no hype
-- No spam trigger words like: guaranteed, limited time, act now, free offer, click here, unsubscribe
-- No HTML, no bullet points — plain text paragraphs only
-- Do NOT mention {company} services or try to sell anything
-- Sound like a real human wrote this, not a template
-- End EXACTLY with these 3 lines (no changes):
-
-Best regards,
-{my_name}
-{company} | {website}"""
-
-    resp = client.chat.completions.create(
-        model=GROQ_MODEL,
-        messages=[
-            {"role": "system", "content": "You write short, genuine, human-sounding plain-text emails. Never use marketing language."},
-            {"role": "user",   "content": prompt}
-        ],
-        temperature=1.0,   # max variety — different every time
-        max_tokens=250,
-    )
-    return resp.choices[0].message.content.strip()
+def group_by_domain(accounts):
+    """Returns dict: domain → [account, account, ...]"""
+    groups = defaultdict(list)
+    for acc in accounts:
+        dom = domain_of(acc["email"])
+        groups[dom].append(acc)
+    return dict(groups)
 
 # ================================================================
-# 📝  GENERATE SUBJECT  (unique per send)
+# 🤖  GROQ — GENERATE UNIQUE EMAIL (cold outreach)
 # ================================================================
-SUBJECT_TEMPLATES = [
-    "Hello {name}",
-    "Hi {name}, just reaching out",
-    "Checking in, {name}",
-    "A quick note for you, {name}",
-    "Hope you are well, {name}",
-    "Touching base, {name}",
-    "Hi {name}",
-    "Thinking of you, {name}",
-    "A short message for {name}",
-    "Just saying hello, {name}",
-    "Hope this finds you well, {name}",
-    "Quick note your way, {name}",
+
+STYLES = [
+    "warm and conversational",
+    "professional yet approachable",
+    "genuine and thoughtful",
+    "casual and direct",
+    "sincere and concise",
+    "friendly and grounded",
+    "understated and human",
+    "reflective and personal",
 ]
 
-def get_subject(name):
-    return random.choice(SUBJECT_TEMPLATES).replace("{name}", name)
+TOPICS = [
+    "a genuine hello and hope they are doing well",
+    "a brief note about staying connected",
+    "checking in after a while",
+    "a short personal message wishing them a good week",
+    "reaching out to say hello",
+    "a friendly note about keeping in touch",
+    "expressing appreciation for their work or presence",
+    "a simple, warm introduction",
+]
+
+def contains_spam(text: str) -> bool:
+    t = text.lower()
+    return any(w in t for w in SPAM_WORDS)
+
+def generate_cold_email(name, sender_name, company, website, max_attempts=5):
+    """Generate a unique, spam-free cold email body via Groq."""
+    client = Groq(api_key=GROQ_API_KEY)
+
+    for attempt in range(max_attempts):
+        style = random.choice(STYLES)
+        topic = random.choice(TOPICS)
+
+        # Extra randomness: vary sentence count hint
+        word_count = random.randint(55, 95)
+
+        prompt = f"""Write a plain-text email to {name}.
+
+Topic: {topic}
+Tone: {style}
+Length: {word_count} to {word_count + 20} words
+
+RULES — follow every one exactly:
+- Write ONLY the email body. Nothing before or after.
+- Address {name} by name somewhere natural in the text.
+- No subject line. No "Here is your email:" preamble.
+- No sales language, no promotions, no offers.
+- No bullet points. Plain text paragraphs only.
+- No HTML tags.
+- Do NOT mention company services or try to sell anything.
+- Write as a real human would — imperfect, natural, varied rhythm.
+- Vary sentence length. Mix short punchy sentences with longer ones.
+- Do NOT start with "I hope this email finds you" or "I am reaching out".
+
+End with exactly these lines (no changes):
+Best,
+{sender_name}
+{company} | {website}"""
+
+        resp = client.chat.completions.create(
+            model=GROQ_MODEL,
+            messages=[
+                {"role": "system", "content": "You write short, natural, human plain-text emails. Never use marketing language. Never write templates."},
+                {"role": "user",   "content": prompt},
+            ],
+            temperature=random.uniform(0.85, 1.0),
+            max_tokens=300,
+        )
+        body = resp.choices[0].message.content.strip()
+
+        if not contains_spam(body):
+            return body
+        log.warning(f"  ⚠️  Spam words detected in attempt {attempt+1}, regenerating...")
+
+    raise RuntimeError("Could not generate spam-free email after max attempts")
 
 # ================================================================
-# ⏱️  DELAY BETWEEN EMAILS  (humanised)
+# 🤖  GROQ — GENERATE REPLY-AWARE FOLLOW-UP EMAIL
 # ================================================================
-def get_delay(sent_count):
-    delay = random.uniform(MIN_DELAY_SEC, MAX_DELAY_SEC)
-    if sent_count > 0 and sent_count % LONG_BREAK_AFTER == 0:
+
+def generate_reply_email(name, sender_name, company, website, their_reply: str, max_attempts=5):
+    """Generate a follow-up that acknowledges the recipient's reply."""
+    client = Groq(api_key=GROQ_API_KEY)
+
+    for attempt in range(max_attempts):
+        word_count = random.randint(60, 100)
+
+        prompt = f"""The person named {name} replied to your previous email with this:
+
+---
+{their_reply[:600]}
+---
+
+Write a short plain-text reply that:
+- Acknowledges what they said naturally
+- Continues the conversation warmly
+- Sounds like a real human wrote it, not a template
+- Is {word_count} to {word_count + 20} words
+- No subject line, no preamble
+- No sales or promotions
+- No HTML, no bullets
+- Do not start with "Thank you for your reply" or "I appreciate your response"
+
+End exactly with:
+Best,
+{sender_name}
+{company} | {website}"""
+
+        resp = client.chat.completions.create(
+            model=GROQ_MODEL,
+            messages=[
+                {"role": "system", "content": "You write natural, thoughtful email replies. Sound like a real person. No marketing. No templates."},
+                {"role": "user",   "content": prompt},
+            ],
+            temperature=random.uniform(0.85, 1.0),
+            max_tokens=300,
+        )
+        body = resp.choices[0].message.content.strip()
+
+        if not contains_spam(body):
+            return body
+        log.warning(f"  ⚠️  Spam in reply attempt {attempt+1}, retrying...")
+
+    raise RuntimeError("Could not generate spam-free reply email")
+
+# ================================================================
+# 📝  SUBJECT LINES
+# ================================================================
+
+COLD_SUBJECTS = [
+    "Hey {name}",
+    "Hi {name}, quick note",
+    "Checking in, {name}",
+    "Thought of you, {name}",
+    "Hope you're well, {name}",
+    "A note for {name}",
+    "Hi {name}",
+    "Just reaching out",
+    "Hello {name}",
+    "A quick hello",
+    "Staying in touch, {name}",
+    "For {name}",
+]
+
+REPLY_SUBJECTS = [
+    "Re: Our last chat",
+    "Re: Staying in touch",
+    "Re: Hi {name}",
+    "Following up",
+    "Re: Quick note",
+    "Continuing our conversation",
+]
+
+def get_cold_subject(name):
+    return random.choice(COLD_SUBJECTS).replace("{name}", name)
+
+def get_reply_subject(name):
+    return random.choice(REPLY_SUBJECTS).replace("{name}", name)
+
+# ================================================================
+# ⏱️  SMART DELAY
+# ================================================================
+
+def smart_delay(sent_count: int, pressure: bool = False):
+    """
+    Humanized delay between sends.
+    - Adds jitter to every delay
+    - Long breaks every LONG_BREAK_EVERY emails
+    - Extra slowdown when server pressure detected
+    """
+    base = random.uniform(MIN_DELAY_SEC, MAX_DELAY_SEC)
+
+    if pressure:
+        base *= random.uniform(1.8, 2.5)
+        log.info(f"  🔴 Server pressure — slowing down ({base/60:.1f} min pause)...")
+    elif sent_count > 0 and sent_count % LONG_BREAK_EVERY == 0:
         extra = random.uniform(LONG_BREAK_MIN, LONG_BREAK_MAX)
-        delay += extra
-        print(f"  ☕ Long break: {(delay/60):.1f} min (after {sent_count} emails)...")
+        base += extra
+        log.info(f"  ☕ Long break: {base/60:.1f} min (after {sent_count} emails)...")
     else:
-        print(f"  ⏳ Next email in {(delay/60):.1f} min...")
-    return delay
+        # Small random human micro-variation
+        base = jitter(base, 0.2)
+        log.info(f"  ⏳ Next send in {base/60:.1f} min...")
+
+    time.sleep(base)
 
 # ================================================================
-# 🔌  SMTP CONNECT (per account)
+# 🔌  SMTP — CONNECT + SEND
 # ================================================================
-def smtp_connect(my_email, my_password):
-    server = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=60)
+
+SMTP_HOST = "smtp.hostinger.com"
+SMTP_PORT = 465
+
+def smtp_connect(email, password, timeout=60):
+    # Slightly randomize connection timing to avoid pattern detection
+    time.sleep(random.uniform(1.5, 4.0))
+    server = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=timeout)
     server.ehlo()
-    server.login(my_email, my_password)
+    server.login(email, password)
     return server
 
+def send_one(my_email, my_password, my_name, company,
+             to_email, subject, body) -> tuple[bool, str, bool]:
+    """
+    Returns (success, error_msg, is_timeout)
+    is_timeout=True means we should retry with shorter wait, not give up.
+    """
+    last_err   = ""
+    is_timeout = False
+
+    for attempt in range(1, MAX_RETRIES + 2):
+        server = None
+        try:
+            server = smtp_connect(my_email, my_password)
+
+            msg = MIMEMultipart("alternative")
+            msg["From"]        = f"{my_name} | {company} <{my_email}>"
+            msg["To"]          = to_email
+            msg["Subject"]     = subject
+            msg["X-Priority"]  = "3"
+            msg["X-Mailer"]    = "Microsoft Outlook 16.0"
+            msg["MIME-Version"] = "1.0"
+            # Random message-id format
+            msg["Message-ID"]  = f"<{random.randint(100000,999999)}.{int(time.time())}@{domain_of(my_email)}>"
+
+            msg.attach(MIMEText(body, "plain", "utf-8"))
+            server.sendmail(my_email, to_email, msg.as_string())
+            return True, "", False
+
+        except smtplib.SMTPAuthenticationError as e:
+            raise  # Fatal — propagate up
+
+        except smtplib.SMTPRecipientsRefused as e:
+            return False, str(e), False  # Permanent bounce
+
+        except smtplib.SMTPServerDisconnected as e:
+            last_err = str(e)
+            wait = random.uniform(RETRY_WAIT_MIN, RETRY_WAIT_MAX)
+            log.warning(f"  ⚠️  Disconnected (attempt {attempt}). Reconnecting in {wait:.0f}s...")
+            time.sleep(wait)
+
+        except TimeoutError as e:
+            last_err   = str(e)
+            is_timeout = True
+            wait = random.uniform(TIMEOUT_WAIT_MIN, TIMEOUT_WAIT_MAX)
+            log.warning(f"  ⏱️  Timeout (attempt {attempt}). Waiting {wait:.0f}s (not permanent)...")
+            time.sleep(wait)
+
+        except smtplib.SMTPException as e:
+            last_err = str(e)
+            code_str = last_err[:3] if last_err else ""
+
+            # 4xx = temporary server pressure
+            if code_str.startswith("4"):
+                wait = random.uniform(RETRY_WAIT_MIN * 2, RETRY_WAIT_MAX * 2)
+                log.warning(f"  🔴 4xx server pressure (attempt {attempt}). Backing off {wait:.0f}s...")
+                time.sleep(wait)
+            elif code_str.startswith("5"):
+                return False, last_err, False  # Permanent
+            else:
+                wait = random.uniform(RETRY_WAIT_MIN, RETRY_WAIT_MAX)
+                log.warning(f"  ⚠️  SMTP error (attempt {attempt}): {last_err}. Retry in {wait:.0f}s...")
+                time.sleep(wait)
+
+        except Exception as e:
+            last_err = str(e)
+            wait = random.uniform(RETRY_WAIT_MIN, RETRY_WAIT_MAX)
+            log.warning(f"  ❌ Unknown error (attempt {attempt}): {last_err}. Retry in {wait:.0f}s...")
+            time.sleep(wait)
+
+        finally:
+            if server:
+                try: server.quit()
+                except: pass
+
+    return False, last_err, is_timeout
 
 # ================================================================
-# 🚀  RUN ONE ACCOUNT (called in its own thread)
+# 🚀  RUN ONE ACCOUNT
 # ================================================================
-def run_account(account, all_contacts, failed, do_not_send):
+
+def run_account(account: dict, all_contacts: list, failed: set, do_not_send: set):
     MY_EMAIL    = account["email"]
     MY_PASSWORD = account["password"]
     MY_NAME     = account.get("name",    "Darsh")
@@ -338,10 +569,10 @@ def run_account(account, all_contacts, failed, do_not_send):
     start_date  = account["warmup_start_date"]
 
     if not MY_PASSWORD:
-        print(f"[{MY_EMAIL}] ❌ No password set. Skipping.")
+        log.error(f"[{MY_EMAIL}] No password — skipping.")
         return
 
-    # ── State + schedule ──
+    # ── Schedule ──
     daily_state = load_daily_state(MY_EMAIL)
     sent_today  = daily_state["sent"]
     day         = get_day(start_date)
@@ -349,246 +580,260 @@ def run_account(account, all_contacts, failed, do_not_send):
     progress    = load_progress(MY_EMAIL)
     resume_from = progress["last_index"]
 
-    print("=" * 55)
-    print(f"  📧  ACCOUNT: {MY_EMAIL}")
-    print("=" * 55)
-    print(f"  Day       : {day} of 28  (limit: {limit}/day)")
-    print(f"  Sent today: {sent_today}/{limit}")
-    print(f"  CSV resume: from row {resume_from + 1}")
-    print()
+    log.info("=" * 55)
+    log.info(f"  📧  {MY_EMAIL}  |  Day {day}/{RAMP_DAYS}  |  Limit: {limit}/day  |  Sent: {sent_today}")
+    log.info("=" * 55)
 
     if sent_today >= limit:
-        print(f"[{MY_EMAIL}] ✅ Daily limit of {limit} reached. Skipping.")
+        log.info(f"[{MY_EMAIL}] Daily limit reached. Done for today.")
         return
 
-    # ── Filter valid contacts ──
-    valid_contacts = []
-    for c in all_contacts:
-        el = c["Email"].lower()
-        if el in failed or el in do_not_send:
-            continue
-        valid_contacts.append(c)
+    # ── Filter contacts ──
+    valid = [c for c in all_contacts
+             if c["Email"].lower() not in failed
+             and c["Email"].lower() not in do_not_send]
 
-    valid_count = len(valid_contacts)
-    if valid_count == 0:
-        print(f"[{MY_EMAIL}] ⚠️  No contacts left.")
+    if not valid:
+        log.warning(f"[{MY_EMAIL}] No valid contacts left.")
         return
 
     to_send_now = limit - sent_today
-    print(f"  📋 Total valid contacts : {valid_count}")
-    print(f"  🎯 Sending today        : {to_send_now}")
-    print()
 
-    # Find where to resume
-    start_list_idx = 0
-    for i, c in enumerate(valid_contacts):
+    # Find resume position
+    start_idx = 0
+    for i, c in enumerate(valid):
         if c["index"] >= resume_from:
-            start_list_idx = i
+            start_idx = i
             break
 
-    sent_this_run  = 0
-    fail_count     = 0
-    curr_idx       = start_list_idx
-    last_csv_index = resume_from
+    sent_run       = 0
+    fail_streak    = 0
+    server_pressure= False
+    curr_idx       = start_idx
+    last_csv_idx   = resume_from
 
-    def _smtp_connect():
-        return smtp_connect(MY_EMAIL, MY_PASSWORD)
-
-    def _send_email(to_email, subject, body):
-        last_err = ""
-        for attempt in range(1, MAX_RETRIES + 2):
-            server = None
-            try:
-                print(f"  [{MY_EMAIL}] 🔌 SMTP connect (attempt {attempt})...")
-                server = _smtp_connect()
-                msg = MIMEMultipart("alternative")
-                msg["From"]       = f"{MY_NAME} | {COMPANY} <{MY_EMAIL}>"
-                msg["To"]         = to_email
-                msg["Subject"]    = subject
-                msg["X-Priority"] = "3"
-                msg.attach(MIMEText(body, "plain", "utf-8"))
-                server.sendmail(MY_EMAIL, to_email, msg.as_string())
-                print(f"  [{MY_EMAIL}] ✅ Delivered → {to_email}")
-                return True, ""
-            except smtplib.SMTPAuthenticationError as e:
-                print(f"  [{MY_EMAIL}] ❌ AUTH FAILED: {e}")
-                raise
-            except smtplib.SMTPRecipientsRefused as e:
-                last_err = str(e)
-                print(f"  [{MY_EMAIL}] ❌ Recipient refused: {last_err}")
-                return False, last_err
-            except Exception as e:
-                last_err = str(e)
-                print(f"  [{MY_EMAIL}] ❌ Attempt {attempt} failed: {last_err}")
-                if attempt <= MAX_RETRIES:
-                    w = random.uniform(RETRY_WAIT_MIN, RETRY_WAIT_MAX)
-                    print(f"  [{MY_EMAIL}] ⏳ Retrying in {w:.0f}s...")
-                    time.sleep(w)
-            finally:
-                if server:
-                    try: server.quit()
-                    except: pass
-        return False, last_err
+    log.info(f"  📋 {len(valid)} valid contacts  |  🎯 {to_send_now} to send  |  📌 Resume: row {resume_from+1}")
 
     try:
-        while sent_this_run < to_send_now:
-            if valid_count <= 0:
-                print(f"[{MY_EMAIL}] ⚠️  No valid contacts left. Stopping.")
+        while sent_run < to_send_now:
+            if fail_streak >= 3:
+                log.error(f"[{MY_EMAIL}] 3 consecutive failures — stopping for safety.")
                 break
 
-            if fail_count >= 3:
-                print(f"[{MY_EMAIL}] 🚫 3 consecutive failures — stopping.")
-                break
+            if curr_idx >= len(valid):
+                curr_idx = 0  # wrap around — continue until daily limit
 
-            if curr_idx >= len(valid_contacts):
-                curr_idx = 0
-
-            contact  = valid_contacts[curr_idx]
+            contact  = valid[curr_idx]
             el       = contact["Email"].lower()
+
             if el in failed:
                 curr_idx += 1
                 continue
 
-            name     = contact["Name"]
-            to_email = contact["Email"]
-            csv_idx  = contact["index"]
+            name      = contact["Name"]
+            to_email  = contact["Email"]
+            csv_idx   = contact["index"]
 
-            print(f"\n{'─'*55}")
-            print(f"  [{MY_EMAIL}] 👤 {name} <{to_email}>")
+            log.info(f"\n{'─'*50}")
+            log.info(f"  [{MY_EMAIL}] → {name} <{to_email}>")
 
-            # ── Generate unique AI email body ──
+            # ── Decide: cold email or reply-aware follow-up ──
+            convo = load_convo(to_email)
             try:
-                print(f"  [{MY_EMAIL}] 🤖 Generating email with Groq...")
-                body = generate_email(name, MY_NAME, COMPANY, WEBSITE)
+                if convo.get("response_text"):
+                    log.info(f"  🔁 Generating reply-aware follow-up...")
+                    body    = generate_reply_email(name, MY_NAME, COMPANY, WEBSITE,
+                                                   convo["response_text"])
+                    subject = get_reply_subject(name)
+                else:
+                    log.info(f"  🤖 Generating cold email via Groq...")
+                    body    = generate_cold_email(name, MY_NAME, COMPANY, WEBSITE)
+                    subject = get_cold_subject(name)
+
             except Exception as e:
-                print(f"  [{MY_EMAIL}] ❌ Groq failed: {e}. Skipping.")
+                log.error(f"  [{MY_EMAIL}] Groq failed: {e}. Skipping contact.")
                 curr_idx += 1
                 continue
 
-            subject = get_subject(name)
-            print(f"  [{MY_EMAIL}] 📝 Subject: {subject}")
+            log.info(f"  📝 Subject: {subject}")
 
-            success, err = _send_email(to_email, subject, body)
+            # ── Send ──
+            success, err, is_timeout = send_one(
+                MY_EMAIL, MY_PASSWORD, MY_NAME, COMPANY,
+                to_email, subject, body
+            )
 
             if success:
-                sent_this_run  += 1
+                sent_run       += 1
                 sent_today     += 1
-                fail_count      = 0
-                last_csv_index  = csv_idx + 1
+                fail_streak     = 0
+                server_pressure = False
+                last_csv_idx    = csv_idx + 1
                 curr_idx       += 1
+
+                # Update conversation state
+                convo["emails_sent"] = convo.get("emails_sent", 0) + 1
+                save_convo(to_email, convo)
 
                 daily_state["sent"] = sent_today
                 save_daily_state(MY_EMAIL, daily_state)
-                save_progress(MY_EMAIL, last_csv_index)
+                save_progress(MY_EMAIL, last_csv_idx)
                 log_send(MY_EMAIL, name, to_email, subject, "SENT")
 
-                print(f"  [{MY_EMAIL}] 📊 Today: {sent_today}/{limit} | CSV row: {csv_idx + 1}")
+                log.info(f"  ✅ Sent! Today: {sent_today}/{limit}  |  Run: {sent_run}/{to_send_now}")
 
-                if sent_this_run < to_send_now:
-                    delay = get_delay(sent_this_run)
-                    time.sleep(delay)
+                if sent_run < to_send_now:
+                    smart_delay(sent_run, server_pressure)
 
             else:
-                fail_count += 1
+                fail_streak += 1
                 log_send(MY_EMAIL, name, to_email, subject, "FAILED", err)
-                last_csv_index = csv_idx + 1
+                last_csv_idx = csv_idx + 1
                 curr_idx += 1
 
-                if any(code in err for code in ["550","551","552","553","554"]) or \
-                   any(p in err.lower() for p in ["user unknown","mailbox unavailable","recipient rejected"]):
-                    print(f"  [{MY_EMAIL}] 📌 Permanent bounce → added to failed list")
-                    add_to_failed(to_email)
-                    failed.add(to_email.lower())
-                    valid_count -= 1
-                    save_progress(MY_EMAIL, last_csv_index)
-                else:
-                    print(f"  [{MY_EMAIL}] ⚠️  Temporary error — will retry tomorrow")
+                # Detect server pressure from error codes
+                if err and err[:3] in ("421", "450", "451", "452"):
+                    server_pressure = True
+                    smart_delay(sent_run, pressure=True)
 
-                time.sleep(15)
+                elif is_timeout:
+                    log.warning(f"  ⏱️  Timeout — short wait, will retry next contact")
+                    time.sleep(random.uniform(TIMEOUT_WAIT_MIN, TIMEOUT_WAIT_MAX))
+
+                elif any(code in err for code in ["550","551","552","553","554"]) or \
+                     any(p in err.lower() for p in ["user unknown","mailbox","recipient"]):
+                    log.warning(f"  📌 Permanent bounce → {to_email} added to failed list")
+                    add_to_failed(to_email)
+                    failed.add(el)
+                    save_progress(MY_EMAIL, last_csv_idx)
+                    time.sleep(random.uniform(10, 25))
+
+                else:
+                    log.warning(f"  ⚠️  Temporary error — short wait")
+                    time.sleep(random.uniform(15, 35))
 
     except KeyboardInterrupt:
-        print(f"\n[{MY_EMAIL}] 🛑 Stopped.")
-        save_progress(MY_EMAIL, last_csv_index)
+        log.info(f"\n[{MY_EMAIL}] Stopped by user.")
+        save_progress(MY_EMAIL, last_csv_idx)
+        return
 
     except smtplib.SMTPAuthenticationError:
-        print(f"\n[{MY_EMAIL}] ❌ Wrong password. Fix accounts.json and re-run.")
+        log.error(f"\n[{MY_EMAIL}] ❌ AUTH FAILED — check password in accounts.json")
         return
 
     # ── Summary ──
-    print()
-    print("=" * 55)
-    print(f"  [{MY_EMAIL}]")
-    print(f"  ✅ Sent this run : {sent_this_run}")
-    print(f"  📨 Total today   : {sent_today}/{limit}")
-    print(f"  📌 Day           : {day} of 28")
-    print(f"  📋 CSV position  : row {last_csv_index + 1} next run")
-    if day < 28:
-        print(f"  ⏳ ~{28-day} days left in warm-up ramp")
+    log.info("\n" + "=" * 55)
+    log.info(f"  [{MY_EMAIL}]  ✅ Sent this run: {sent_run}  |  Total today: {sent_today}/{limit}")
+    log.info(f"  Day {day}/{RAMP_DAYS}  |  Next resume: row {last_csv_idx + 1}")
+    if day < RAMP_DAYS:
+        log.info(f"  ⏳ {RAMP_DAYS - day} days left in ramp")
     else:
-        print(f"  🎉 Day 28 — {MY_EMAIL} fully warmed up!")
-    print("=" * 55)
+        log.info(f"  🎉 Fully warmed up!")
+    log.info("=" * 55)
 
 
 # ================================================================
-# 🚀  MAIN — runs all accounts in parallel threads
+# 🌐  RUN ONE DOMAIN (sequential within domain)
 # ================================================================
+
+def run_domain(domain: str, accounts: list, all_contacts: list,
+               failed: set, do_not_send: set):
+    """
+    Runs all accounts for ONE domain sequentially.
+    Accounts within a domain NEVER run in parallel (protects reputation).
+    Between accounts in same domain, add extra random gap.
+    """
+    log.info(f"\n{'═'*55}")
+    log.info(f"  🌐 DOMAIN: {domain}  ({len(accounts)} accounts)")
+    log.info(f"{'═'*55}")
+
+    # Shuffle order within domain so not always same first sender
+    order = list(range(len(accounts)))
+    random.shuffle(order)
+
+    for i, idx in enumerate(order):
+        acc = accounts[idx]
+        run_account(acc, all_contacts, failed, do_not_send)
+
+        if i < len(order) - 1:
+            # Inter-account gap within same domain: 5–15 min
+            gap = random.uniform(300, 900)
+            log.info(f"\n  [Domain {domain}] Pausing {gap/60:.1f} min before next account in same domain...")
+            time.sleep(gap)
+
+    log.info(f"\n  ✅ Domain {domain} — all accounts done for today.")
+
+
+# ================================================================
+# 🚀  MAIN — parallel domains, sequential within each domain
+# ================================================================
+
 def main():
     if not GROQ_API_KEY:
-        print("❌ GROQ_API_KEY missing in .env")
+        log.error("❌ GROQ_API_KEY missing. Set it in your .env file.")
         return
 
-    # Load accounts
     try:
         accounts = load_accounts()
     except Exception as e:
-        print(f"❌ accounts.json error: {e}")
+        log.error(f"❌ accounts.json error: {e}")
         return
 
-    # Load shared CSV contacts once
     try:
         all_contacts = load_contacts()
     except Exception as e:
-        print(f"❌ CSV error: {e}")
+        log.error(f"❌ CSV error: {e}")
         return
 
     if not all_contacts:
-        print("⚠️  No valid contacts in CSV.")
+        log.warning("⚠️  No valid contacts in CSV.")
         return
 
-    # Load shared suppression lists once
     failed      = load_set(FAILED_FILE)
-    do_not_send = load_set(DO_NOT_SEND_FILE)
+    do_not_send = load_set(DNS_FILE)
 
-    print()
-    print("=" * 55)
-    print("  🚀  MULTI-ACCOUNT WARM-UP — PARALLEL")
-    print(f"  📂  Accounts : {len(accounts)}")
-    print(f"  📋  Contacts : {len(all_contacts)}")
-    print("=" * 55)
+    domain_groups = group_by_domain(accounts)
 
-    # Start one thread per account — all run at the same time
+    log.info("\n" + "═" * 60)
+    log.info("  🚀  MULTI-DOMAIN WARM-UP")
+    log.info(f"  📂  Domains   : {len(domain_groups)}")
+    log.info(f"  📧  Accounts  : {len(accounts)}")
+    log.info(f"  📋  Contacts  : {len(all_contacts)}")
+    log.info(f"  🚫  Failed    : {len(failed)}")
+    log.info(f"  🛑  DNS list  : {len(do_not_send)}")
+    log.info("  Strategy: Domains run in PARALLEL, accounts within domain SEQUENTIAL")
+    log.info("═" * 60 + "\n")
+
+    for domain, accs in domain_groups.items():
+        log.info(f"  Domain: {domain}  → {len(accs)} account(s): {[a['email'] for a in accs]}")
+
+    log.info("")
+
+    # One thread per domain
     threads = []
-    for account in accounts:
+    for domain, accs in domain_groups.items():
         t = threading.Thread(
-            target=run_account,
-            args=(account, all_contacts, failed, do_not_send),
-            daemon=True
+            target=run_domain,
+            args=(domain, accs, all_contacts, failed, do_not_send),
+            name=f"domain-{domain}",
+            daemon=True,
         )
         threads.append(t)
+        # Stagger domain thread starts slightly (20–60s) to avoid thundering herd
+        stagger = random.uniform(20, 60)
+        log.info(f"  ▶ Starting domain '{domain}' in {stagger:.0f}s...")
+        time.sleep(stagger)
         t.start()
-        print(f"  ▶ Started thread for: {account['email']}")
 
-    # Wait for all threads to finish
     try:
         for t in threads:
             t.join()
     except KeyboardInterrupt:
-        print("\n\n🛑 Interrupted. Threads will finish current email then stop.")
+        log.info("\n\n🛑 Interrupted — threads will finish current email then stop.")
 
-    print()
-    print("=" * 55)
-    print("  🏁  ALL ACCOUNTS DONE")
-    print("=" * 55)
+    log.info("\n" + "═" * 60)
+    log.info("  🏁  ALL DOMAINS DONE")
+    log.info("═" * 60)
 
 
 if __name__ == "__main__":
