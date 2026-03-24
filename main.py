@@ -284,7 +284,7 @@ STYLES = [
     "genuine and thoughtful",
     "casual and direct",
     "sincere and concise",
-    "friendly and grounded",
+    "friendly and grounded", 
     "understated and human",
     "reflective and personal",
 ]
@@ -404,6 +404,96 @@ Best,
 
     raise RuntimeError("Could not generate spam-free reply email")
 
+
+# ================================================================
+# 🤖  GROQ — GENERATE HUMAN-LIKE CASUAL EMAIL
+# ================================================================
+
+def generate_human_email(sender_name: str, receiver_name: str,
+                         email_type: str, max_attempts: int = 5) -> str:
+    """
+    Generate a short, casual human-like email using the structured prompt.
+
+    email_type: one of  starter | followup | reply | closing
+    sender    : display name of the sender account
+    receiver  : display name of the recipient contact
+    """
+    client = Groq(api_key=GROQ_API_KEY)
+
+    prompt = f"""You are a real person sending a casual email to someone you already interacted with before.
+
+STRICT RULES:
+- Write like a human, not an AI
+- Slightly imperfect grammar is allowed
+- Keep it between 20–50 words
+- Do NOT sound polite or professional
+- Do NOT use phrases like "hope you're doing well"
+- No marketing, no selling, no links
+- No formatting, no bullet points
+- Avoid repeating common patterns or phrases
+
+STYLE:
+- Sometimes be a bit unclear or casual
+- It should feel like a quick real inbox message
+- Can include small human quirks (like "hmm", "btw", "anyway")
+- Vary tone: curious / neutral / slightly confused
+
+STRUCTURE:
+- Vary message shape (1–3 short lines)
+- Do not follow a fixed format
+- Avoid predictable endings like "let me know"
+
+EMAIL TYPE: {email_type}
+(starter / followup / reply / closing)
+
+BEHAVIOR:
+- starter → ask something simple or random
+- followup → casually refer to previous message
+- reply → respond briefly like a real person
+- closing → end conversation naturally
+
+CONTEXT:
+- Sender: {sender_name}
+- Receiver: {receiver_name}
+
+MEMORY RULE:
+- If not a starter, subtly reference earlier conversation (even vaguely)
+
+OUTPUT:
+Only the email text."""
+
+    for attempt in range(max_attempts):
+        resp = client.chat.completions.create(
+            model=GROQ_MODEL,
+            messages=[
+                {"role": "system", "content": "You are a real human writing a casual short email. Never sound like AI. No templates, no marketing."},
+                {"role": "user",   "content": prompt},
+            ],
+            temperature=random.uniform(0.9, 1.1),
+            max_tokens=150,
+        )
+        body = resp.choices[0].message.content.strip()
+
+        if not contains_spam(body):
+            return body
+        log.warning(f"  ⚠️  Spam words in human email attempt {attempt+1}, retrying...")
+
+    raise RuntimeError("Could not generate spam-free human email after max attempts")
+
+
+def _pick_email_type(convo: dict) -> str:
+    """Decide the email type based on conversation history."""
+    emails_sent   = convo.get("emails_sent", 0)
+    has_response  = bool(convo.get("response_text"))
+
+    if emails_sent == 0:
+        return "starter"
+    if has_response:
+        return "reply"
+    if emails_sent >= 4:
+        return "closing"
+    return "followup"
+
 # ================================================================
 # 📝  SUBJECT LINES
 # ================================================================
@@ -428,10 +518,10 @@ REPLY_SUBJECTS = [
     "Re: Staying in touch",
     "Re: Hi {name}",
     "Following up",
+
     "Re: Quick note",
     "Continuing our conversation",
 ]
-
 def get_cold_subject(name):
     return random.choice(COLD_SUBJECTS).replace("{name}", name)
 
@@ -637,17 +727,15 @@ def run_account(account: dict, all_contacts: list, failed: set, do_not_send: set
             log.info(f"\n{'─'*50}")
             log.info(f"  [{MY_EMAIL}] → {name} <{to_email}>")
 
-            # ── Decide: cold email or reply-aware follow-up ──
-            convo = load_convo(to_email)
+            # ── Decide email type and generate human-like message ──
+            convo      = load_convo(to_email)
+            email_type = _pick_email_type(convo)
             try:
-                if convo.get("response_text"):
-                    log.info(f"  🔁 Generating reply-aware follow-up...")
-                    body    = generate_reply_email(name, MY_NAME, COMPANY, WEBSITE,
-                                                   convo["response_text"])
+                log.info(f"  🤖 Generating human email (type={email_type})...")
+                body = generate_human_email(MY_NAME, name, email_type)
+                if email_type == "reply":
                     subject = get_reply_subject(name)
                 else:
-                    log.info(f"  🤖 Generating cold email via Groq...")
-                    body    = generate_cold_email(name, MY_NAME, COMPANY, WEBSITE)
                     subject = get_cold_subject(name)
 
             except Exception as e:
