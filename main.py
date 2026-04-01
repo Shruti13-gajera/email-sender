@@ -4,11 +4,16 @@ import time
 import json
 import os
 import csv
+import sys
+import re
 from datetime import datetime
 from email.mime.text import MIMEText
 from email.utils import make_msgid
 from dotenv import load_dotenv
 from groq import Groq
+
+
+LOCK_FILE = "warmup.lock"
 
 # ==========================================================
 # TIME HELPER
@@ -26,7 +31,7 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 if not GROQ_API_KEY:
     raise ValueError("❌ GROQ_API_KEY not found in .env")
-
+    
 client = Groq(api_key=GROQ_API_KEY)
 
 # ==========================================================
@@ -36,7 +41,8 @@ client = Groq(api_key=GROQ_API_KEY)
 SMTP_SERVER = "smtp.hostinger.com"
 SMTP_PORT = 587
 
-WARMUP_DAYS = 30
+# CHANGED: 35 days target
+WARMUP_DAYS = 35
 START_DAILY_LIMIT = 4
 END_DAILY_LIMIT = 40
 
@@ -44,12 +50,17 @@ STATE_FILE = "warmup_state.json"
 MESSAGE_LOG_FILE = "message_log.json"
 
 # Delay between full cycles
-MIN_CYCLE_SLEEP = 1800      # 30 min
-MAX_CYCLE_SLEEP = 7200      # 2 hours
+MIN_CYCLE_SLEEP = 60      # 1 min
+MAX_CYCLE_SLEEP = 120      # 2 min              
 
-# Delay between individual sends
+# Delay between individual sends (normal delay inside a batch of 4)
 MIN_SEND_DELAY = 90         # 1.5 min
-MAX_SEND_DELAY = 900        # 15 min
+MAX_SEND_DELAY = 600        # 10 min
+
+# CHANGED: long break after every 4 sends
+LONG_BREAK_AFTER_EVERY = 4
+MIN_LONG_BREAK = 1800       # 30 min
+MAX_LONG_BREAK = 2000      # 2 hours
 
 # Optional business-hour sending only (recommended)
 SEND_START_HOUR = 8         # 08:00
@@ -57,21 +68,84 @@ SEND_END_HOUR = 20          # 20:00
 
 SPAM_WORDS = [
     "free", "offer", "buy", "discount", "click here", "sale",
-    "limited time", "act now", "guarantee", "winner", "urgent"
+    "limited time", "act now", "guarantee", "winner", "urgent",
+    "amazing", "secret", "profit", "credit", "cheap", "risk-free",
+    "apply now", "order now", "special promotion", "winner", "congratulations"
 ]
 
 SUBJECTS = [
-    "quick question",
-    "small thing",
-    "about that",
-    "following up",
-    "random thought",
-    "one thing",
-    "quick note",
-    "tiny update",
-    "about this",
-    "just checking"
+    "Saturday brunch?",
+    "About the park plan",
+    "Checking Saturday timing",
+    "That brunch place downtown",
+    "Quick thought on Sunday",
+    "Weather looks nice Saturday"
 ]
+
+# ==========================================================
+# REPLY / CONVERSATION LOGS (MERGED FROM record_reply.py)
+# ==========================================================
+
+LOGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+os.makedirs(LOGS_DIR, exist_ok=True)
+
+def _safe(email):
+    return re.sub(r'[^\w@._-]', '_', email)
+
+def convo_file(recv_email):
+    return os.path.join(LOGS_DIR, f"convo_{_safe(recv_email)}.json")
+
+def record_response(recv_email: str, response_text: str):
+    """Store a recipient's reply so next email will be a contextual follow-up."""
+    cf = convo_file(recv_email)
+    if os.path.exists(cf):
+        with open(cf, "r", encoding="utf-8") as f:
+            convo = json.load(f)
+    else:
+        convo = {"emails_sent": 0}
+
+    convo["last_response"] = datetime.now().isoformat()
+    convo["response_text"] = response_text.strip()
+
+    with open(cf, "w", encoding="utf-8") as f:
+        json.dump(convo, f, indent=2)
+
+def view_convo(recv_email: str):
+    """View conversation history for a recipient."""
+    cf = convo_file(recv_email)
+    if not os.path.exists(cf):
+        return
+    with open(cf, "r", encoding="utf-8") as f:
+        convo = json.load(f)
+
+    print(f"\n{recv_email}")
+    print(f"Emails sent: {convo.get('emails_sent', 0)}")
+    print(f"Last reply: {convo.get('last_response', 'None')}")
+    if convo.get("response_text"):
+        print(f"Reply text: {convo['response_text'][:200]}...")
+
+
+
+def acquire_lock():
+    if os.path.exists(LOCK_FILE):
+        try:
+            with open(LOCK_FILE, "r", encoding="utf-8") as f:
+                old_pid = f.read().strip()
+        except:
+            old_pid = "unknown"
+
+        print(f"❌ Script already running (PID: {old_pid}). Close old process first.")
+        sys.exit(1)
+
+    with open(LOCK_FILE, "w", encoding="utf-8") as f:
+        f.write(str(os.getpid()))
+
+def release_lock():
+    if os.path.exists(LOCK_FILE):
+        try:
+            os.remove(LOCK_FILE)
+        except:
+            pass
 
 # ==========================================================
 # FILE HELPERS
@@ -175,6 +249,14 @@ if "receiver_history" not in state:
 if "domain_daily_counts" not in state:
     state["domain_daily_counts"] = {}
 
+# CHANGED: Global shared receiver pointer (Round Robin)
+if "global_receiver_index" not in state:
+    state["global_receiver_index"] = 0
+
+# CHANGED: per-day batch tracking (how many sent since last long break)
+if "batch_counts" not in state:
+    state["batch_counts"] = {}
+
 # ==========================================================
 # SAVE HELPERS
 # ==========================================================
@@ -198,25 +280,30 @@ def get_warmup_day():
 
     if day_num < 1:
         day_num = 1
-    if day_num > WARMUP_DAYS:
-        day_num = WARMUP_DAYS
 
+    # keep counting after 35 too, but cap limit at 40
     return day_num
 
 def get_daily_limit(day_num):
     """
     Day 1 = 4
-    Day 30 = 40
-    Linear ramp
-    """
-    if day_num <= 1:
-        return START_DAILY_LIMIT
-    if day_num >= WARMUP_DAYS:
-        return END_DAILY_LIMIT
+    Day 2 = 5
+    Day 3 = 6
+    ...
+    Day 35 = 38
+    Day 36 = 39
+    Day 37+ = 40 (cap)
 
-    increment = (END_DAILY_LIMIT - START_DAILY_LIMIT) / (WARMUP_DAYS - 1)
-    limit = START_DAILY_LIMIT + ((day_num - 1) * increment)
-    return round(limit)
+    NOTE:
+    If you strictly want "increase by 1 every day" starting from 4,
+    then 40 is reached on day 37, not day 35.
+    This function follows your "increase by 1 per day" rule exactly.
+    """
+
+    limit = START_DAILY_LIMIT + (day_num - 1)
+    if limit > END_DAILY_LIMIT:
+        limit = END_DAILY_LIMIT
+    return limit
 
 # ==========================================================
 # DATE / KEY HELPERS
@@ -258,6 +345,32 @@ def increment_sent_today(sender_email):
 
 def can_send_today(sender_email, limit):
     return get_sent_today(sender_email) < limit
+
+# ==========================================================
+# BATCH TRACKING (LONG BREAK AFTER EVERY 4 SENDS)
+# ==========================================================
+
+def ensure_batch_day(sender_email):
+    today = today_str()
+    sender_email = sender_email.lower()
+
+    if sender_email not in state["batch_counts"]:
+        state["batch_counts"][sender_email] = {}
+
+    if today not in state["batch_counts"][sender_email]:
+        state["batch_counts"][sender_email][today] = 0
+
+def get_batch_count(sender_email):
+    ensure_batch_day(sender_email)
+    return state["batch_counts"][sender_email.lower()][today_str()]
+
+def increment_batch_count(sender_email):
+    ensure_batch_day(sender_email)
+    state["batch_counts"][sender_email.lower()][today_str()] += 1
+
+def reset_batch_count(sender_email):
+    ensure_batch_day(sender_email)
+    state["batch_counts"][sender_email.lower()][today_str()] = 0
 
 # ==========================================================
 # DOMAIN DAILY TRACKING (IMPORTANT FOR MULTI-DOMAIN SAFETY)
@@ -378,7 +491,6 @@ STRICT RULES:
 - Plain text style
 
 TYPE: {email_type}
-
 SENDER NAME: {sender_name}
 RECEIVER NAME: {receiver_name}
 
@@ -386,7 +498,9 @@ PREVIOUS CONTEXT (if any):
 {previous_email}
 
 OUTPUT:
-Only the email body text.
+Return the response in this exact format:
+Subject: [A short, relevant, specific subject line 3-6 words]
+[Email body text starts here]
 """
 
 # ==========================================================
@@ -413,14 +527,40 @@ def generate_email_ai(sender_name, receiver_name, email_type="new email", previo
         previous_email=previous_email if previous_email else "None"
     )
 
-    last_text = ""
+    # Try up to 3 times to get a non-spammy result
     for _ in range(3):
         text = call_groq(prompt)
-        last_text = text
-        if spam_score(text) == 0:
-            return text
+        
+        # Check for spam score (content)
+        if spam_score(text) > 0:
+            continue 
 
-    return last_text
+        # Split Subject and Body
+        if "Subject:" in text:
+            try:
+                # Split only on the first occurrence of "Subject:"
+                parts = text.split("Subject:", 1)
+                # The body is everything after the first line break following the subject
+                body_subject_part = parts[1].strip()
+                
+                # Find the first newline to separate subject from body
+                first_newline = body_subject_part.find("\n")
+                
+                if first_newline != -1:
+                    subject = body_subject_part[:first_newline].strip()
+                    body = body_subject_part[first_newline+1:].strip()
+                    return subject, body
+                else:
+                    # Fallback if formatting is weird
+                    return "Following up", body_subject_part
+            except Exception:
+                continue
+        
+        # Fallback if AI doesn't follow format
+        return "quick question", text
+
+    # Final fallback
+    return "checking in", "Just wanted to see how you are doing."
 
 # ==========================================================
 # SUBJECT ENGINE
@@ -466,13 +606,15 @@ def get_recent_sent_to_receiver(sender_email, receiver_email, limit=3):
 # ==========================================================
 
 def send_email(sender, receiver_email, subject, body):
-    print(f"[{now()}] 📤 Sending: {sender['email']} → {receiver_email}")
-    print(f"[{now()}] 📝 Subject: {subject}")
+    # ONLY print sender -> receiver
+    print(f"[{now()}] {sender['email']} -> {receiver_email}")
 
     msg = MIMEText(body, _charset="utf-8")
     msg["Subject"] = subject
     msg["From"] = sender["email"]
     msg["To"] = receiver_email
+    msg["Reply-To"] = sender["email"]  # Explicitly set reply-to
+    msg["Date"] = datetime.now().strftime("%a, %d %b %Y %H:%M:%S %z") # Explicit Date
     msg["Message-ID"] = make_msgid()
 
     try:
@@ -480,8 +622,6 @@ def send_email(sender, receiver_email, subject, body):
             server.starttls()
             server.login(sender["email"], sender["password"])
             server.send_message(msg)
-
-        print(f"[{now()}] ✅ Sent successfully")
 
         increment_sent_today(sender["email"])
         increment_domain_sent_today(sender_domain(sender["email"]))
@@ -494,8 +634,8 @@ def send_email(sender, receiver_email, subject, body):
 
         return True
 
-    except Exception as e:
-        print(f"[{now()}] ❌ Send error ({sender['email']} → {receiver_email}): {e}")
+    except Exception:
+        # NO terminal print on error
         return False
 
 # ==========================================================
@@ -507,48 +647,60 @@ def within_send_window():
     return SEND_START_HOUR <= hour < SEND_END_HOUR
 
 # ==========================================================
-# RECEIVER SELECTION (IMPORTANT)
+# SEQUENTIAL RECEIVER SELECTION (CHANGED)
 # ==========================================================
 
-def get_safe_receivers_for_sender(sender):
-    """
-    Avoid:
-    - same sender -> same receiver too often
-    - same pair multiple times in same day
-    - overloading one receiver too much in one day
-    """
-    candidates = []
+def ensure_sender_receiver_index(sender_email):
+    sender_email = sender_email.lower()
+    if sender_email not in state["sender_receiver_index"]:
+        state["sender_receiver_index"][sender_email] = 0
 
-    for receiver in RECEIVERS:
+# ==========================================================
+# GLOBAL SEQUENTIAL RECEIVER SELECTION (ROUND ROBIN)
+# ==========================================================
+
+def get_next_receiver_for_sender(sender):
+    """
+    Selects the next receiver from a GLOBAL shared queue.
+    This ensures Sender 1 picks Person A, Sender 2 picks Person B, etc.
+    Multiple rounds per day are allowed - will cycle through receivers repeatedly.
+    """
+    total = len(RECEIVERS)
+    if total == 0:
+        return None
+
+    start_idx = state["global_receiver_index"] % total
+    checked = 0
+    
+    # Loop through all receivers to find a valid one
+    while checked < total:
+        # Wrap around using modulo for continuous cycling
+        idx = (start_idx + checked) % total
+        receiver = RECEIVERS[idx]
+
+        checked += 1
+
+        # Validation Checks
+        
+        # Don't email yourself
         if receiver["email"].lower() == sender["email"].lower():
             continue
 
-        # avoid same pair more than once per day
-        if pair_sent_today(sender["email"], receiver["email"]):
-            continue
+        # REMOVED: pair_sent_today check - this was blocking multiple rounds
+        # if pair_sent_today(sender["email"], receiver["email"]):
+        #     continue
 
-        # avoid hammering same receiver too much in one day
-        # recommended max per receiver/day across all senders
+        # Don't spam the receiver (max 8 hits per day from all senders)
         if receiver_hits_today(receiver["email"]) >= 8:
             continue
 
-        # soft avoid if same sender mailed this receiver recently
-        recent_same = receiver_received_from_sender_recently(receiver["email"], sender["email"], days=3)
+        # Found a valid receiver - update the global pointer for next time
+        state["global_receiver_index"] = idx + 1
+        save_state()
+        return receiver
 
-        score = 0
-        if recent_same:
-            score += 5
-
-        # less-hit receivers get priority
-        score += receiver_hits_today(receiver["email"])
-
-        candidates.append((score, receiver))
-
-    candidates.sort(key=lambda x: x[0])
-
-    # Return only receivers sorted by best score
-    return [r for _, r in candidates]
-
+    # All receivers checked and none valid (all hit the 8/day limit or are yourself)
+    return None
 # ==========================================================
 # SEND LOGIC
 # ==========================================================
@@ -558,37 +710,28 @@ def maybe_send_email(sender, per_sender_limit):
     domain = sender_domain(sender_email)
 
     if not can_send_today(sender_email, per_sender_limit):
-        print(f"[{now()}] ⚠️ Sender limit reached: {sender_email} ({get_sent_today(sender_email)}/{per_sender_limit})")
         return False
 
     if not can_domain_send(domain, per_sender_limit):
-        domain_limit = get_domain_limit(per_sender_limit, domain)
-        print(f"[{now()}] ⚠️ Domain limit reached: {domain} ({get_domain_sent_today(domain)}/{domain_limit})")
         return False
 
-    safe_receivers = get_safe_receivers_for_sender(sender)
+    receiver = get_next_receiver_for_sender(sender)
 
-    if not safe_receivers:
-        print(f"[{now()}] ⚠️ No safe receivers left right now for {sender_email}")
+    if not receiver:
         return False
-
-    # Pick from top few best candidates for randomness
-    top_pool = safe_receivers[:min(5, len(safe_receivers))]
-    receiver = random.choice(top_pool)
 
     recent = get_recent_sent_to_receiver(sender_email, receiver["email"], limit=2)
     previous_email = recent[-1]["body"] if recent else ""
 
     email_type = "new email" if not previous_email else "follow-up email"
 
-    body = generate_email_ai(
+    # Call the updated function which now returns both
+    subject, body = generate_email_ai(
         sender_name=sender["name"],
         receiver_name=receiver["name"],
         email_type=email_type,
         previous_email=previous_email
     )
-
-    subject = get_subject()
 
     sent_ok = send_email(sender, receiver["email"], subject, body)
     return sent_ok
@@ -598,95 +741,112 @@ def maybe_send_email(sender, per_sender_limit):
 # ==========================================================
 
 def print_status():
-    day_num = get_warmup_day()
-    per_sender_limit = get_daily_limit(day_num)
-
-    print("\n" + "=" * 90)
-    print(f"[{now()}] 📊 STATUS")
-    print(f"[{now()}] Warmup day: {day_num}/{WARMUP_DAYS}")
-    print(f"[{now()}] Daily limit per sender: {per_sender_limit}")
-    print(f"[{now()}] Total senders: {len(SENDERS)}")
-    print(f"[{now()}] Total receivers: {len(RECEIVERS)}")
-    print("-" * 90)
-
-    for sender in SENDERS:
-        s_email = sender["email"]
-        s_domain = sender_domain(s_email)
-        s_sent = get_sent_today(s_email)
-        d_sent = get_domain_sent_today(s_domain)
-        d_limit = get_domain_limit(per_sender_limit, s_domain)
-
-        print(f"[{now()}] {s_email} | Sender: {s_sent}/{per_sender_limit} | Domain({s_domain}): {d_sent}/{d_limit}")
-
-    print("=" * 90 + "\n")
+    return
 
 # ==========================================================
-# RUN NETWORK CYCLE
+# RUN NETWORK CYCLE (CHANGED: batch-of-4 + long break)
 # ==========================================================
 
 def run_network_cycle():
     day_num = get_warmup_day()
     per_sender_limit = get_daily_limit(day_num)
 
-    print("=" * 90)
-    print(f"[{now()}] 🚀 WARMUP DAY {day_num}/{WARMUP_DAYS}")
-    print(f"[{now()}] 📈 DAILY LIMIT PER SENDER: {per_sender_limit}")
-    print("=" * 90)
+    # keep trying until no sender can send more right now
+    while True:
+        any_sent_this_round = False
 
-    # Shuffle sender order each cycle
-    senders_shuffled = SENDERS[:]
-    random.shuffle(senders_shuffled)
+        # keep sender order randomized per round
+        senders_shuffled = SENDERS[:]
+        random.shuffle(senders_shuffled)
 
-    sends_this_cycle = 0
+        for sender in senders_shuffled:
+            sender_email = sender["email"]
 
-    for sender in senders_shuffled:
-        # 70% chance to attempt in a cycle if not yet at limit
-        # helps spread sending across time instead of all-at-once
-        if random.random() < 0.70:
+            if not can_send_today(sender_email, per_sender_limit):
+                continue
+
+            # If this sender already sent 4 in current batch, take long break first
+            if get_batch_count(sender_email) >= LONG_BREAK_AFTER_EVERY:
+                long_break = random.randint(MIN_LONG_BREAK, MAX_LONG_BREAK)
+                print(f"[{now()}] Long break: {sender_email} | {long_break}s (~{round(long_break/60, 2)} min)")
+                reset_batch_count(sender_email)
+                save_state()
+                time.sleep(long_break)
+
+                # if business hours ended during break, stop cycle
+                if not within_send_window():
+                    return
+
             sent_ok = maybe_send_email(sender, per_sender_limit)
 
             if sent_ok:
-                sends_this_cycle += 1
+                any_sent_this_round = True
+                increment_batch_count(sender_email)
+                save_state()
+
+                # normal delay after each send
                 delay = random.randint(MIN_SEND_DELAY, MAX_SEND_DELAY)
-                print(f"[{now()}] ⏳ Next send delay: {delay}s (~{round(delay/60, 2)} min)")
+                print(f"[{now()}] Delay: {delay}s (~{round(delay/60, 2)} min)")
                 time.sleep(delay)
 
-    print(f"[{now()}] ✅ Cycle finished | Sent this cycle: {sends_this_cycle}")
+                # if business hours ended during normal delay, stop cycle
+                if not within_send_window():
+                    return
+
+        if not any_sent_this_round:
+            break
 
 # ==========================================================
 # MAIN LOOP
 # ==========================================================
 
 if __name__ == "__main__":
-    print(f"[{now()}] 🔥 Multi-domain warmup started")
-    print(f"[{now()}] 📂 Senders loaded: {len(SENDERS)}")
-    print(f"[{now()}] 📘 Receivers loaded from book.csv: {len(RECEIVERS)}")
 
-    while True:
-        try:
-            # Send only during business hours
-            if not within_send_window():
-                print(f"[{now()}] 🌙 Outside send window ({SEND_START_HOUR}:00-{SEND_END_HOUR}:00). Sleeping 15 min...\n")
-                time.sleep(900)
-                continue
+    # ------------------------------------------------------
+    # REPLY RECORD MODE
+    # ------------------------------------------------------
+    if len(sys.argv) >= 2:
+        if sys.argv[1] == "--view":
+            if len(sys.argv) < 3:
+                sys.exit(1)
+            view_convo(sys.argv[2])
+            sys.exit(0)
 
-            print_status()
-            run_network_cycle()
-            save_state()
-            save_message_log()
+        if "@" in sys.argv[1]:
+            email = sys.argv[1]
+            text = sys.argv[2] if len(sys.argv) > 2 else input("Enter their reply text:\n> ")
+            record_response(email, text)
+            sys.exit(0)
 
-            sleep_time = random.randint(MIN_CYCLE_SLEEP, MAX_CYCLE_SLEEP)
-            print(f"[{now()}] 😴 Sleeping {sleep_time}s (~{round(sleep_time/60, 2)} min)\n")
-            time.sleep(sleep_time)
+    # ------------------------------------------------------
+    # NORMAL WARMUP MODE
+    # ------------------------------------------------------
+    acquire_lock()
 
-        except KeyboardInterrupt:
-            print(f"\n[{now()}] 🛑 Stopped by user")
-            save_state()
-            save_message_log()
-            break
+    try:
+        while True:
+            try:
+                if not within_send_window():
+                    time.sleep(900)
+                    continue
 
-        except Exception as e:
-            print(f"[{now()}] ❌ Main loop error: {e}")
-            save_state()
-            save_message_log()
-            time.sleep(300)
+                print_status()
+                run_network_cycle()
+                save_state()
+                save_message_log()
+
+                sleep_time = random.randint(MIN_CYCLE_SLEEP, MAX_CYCLE_SLEEP)
+                time.sleep(sleep_time)
+
+            except KeyboardInterrupt:
+                save_state()
+                save_message_log()
+                break
+
+            except Exception:
+                save_state()
+                save_message_log()
+                time.sleep(300)
+
+    finally:
+        release_lock()
