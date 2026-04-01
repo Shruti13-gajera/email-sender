@@ -1,64 +1,152 @@
 {
-  "naomilucas@rebbitai.com": [
+  "emilycarter@rebbitai.com": [
     {
-      "receiver": "thetime.walk001@gmail.com",
-      "subject": "tiny update",
-      "body": "Hi Shyam,\n\nI've been meaning to ask, do you have any plans to grab lunch sometime soon? I've been in the area and it'd be great to catch up. Should we try that new caf\u00e9 that opened down the street? Let me know what you think.\n\nBest, Naomi",
-      "message_id": "<177444268880.23844.17728099208140424409@DESKTOP-QCKVII4>",
-      "sent_at": "2026-03-25 18:14:50"
+      "receiver": "darshan.aiml002@gmail.com",
+      "subject": "checking in",
+      "body": "Just wanted to see how you are doing.",
+      "message_id": "<177502679848.6108.14204915464432201050@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 12:30:00"
     },
     {
-      "receiver": "shrutigajera3105@outlook.com",
-      "subject": "one thing",
-      "body": "Subject: Checking in on the project\n\nHi Shrutii,\n\nI was reviewing our last conversation about the community garden project and I wanted to touch base about the progress. Have you been able to secure the necessary funds for the initial phase? I'm looking forward to hearing back from you and discussing our next steps.\n\nBest,\nNaomi",
-      "message_id": "<177444380948.21724.5249116183804902720@DESKTOP-QCKVII4>",
-      "sent_at": "2026-03-25 18:33:31"
+      "receiver": "darshan.aiml002@outlook.com",
+      "subject": "Plans for This Weekend",
+      "body": "Hey Darshiii,\n\nHow's your week going so far? I was thinking of heading out to that new hiking trail on Saturday. Want to grab brunch beforehand and then give it a try? Do you know if anyone else is planning on going? Let me know either way.\n\nTalk to you soon,\nEmily",
+      "message_id": "<177502984774.6108.15013699399968808209@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 13:20:49"
+    },
+    {
+      "receiver": "drashtirathod96@gmail.com",
+      "subject": "Catching Up After the Holidays",
+      "body": "Hey Drashti,\n\nWhat have you been up to lately? We haven't caught up in a while, and I was wondering if you've had a chance to travel anywhere exciting over the break. I've been pretty busy with work but I'm looking forward to getting back into a routine. How about you?",
+      "message_id": "<177503041947.6108.1891507792684826626@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 13:30:21"
+    },
+    {
+      "receiver": "darsan02.fullstack@gmail.com",
+      "subject": "Planning for Saturday",
+      "body": "Hey Darshhh,\n\nI'm thinking of trying out that new hiking trail on Saturday and was wondering if you'd like to join me. We could meet at the trailhead at 10 am and hike for a few hours. What do you say? Are you up for it?\n\nEmily",
+      "message_id": "<177503240833.6108.5215751103095283283@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 14:03:30"
+    }
+  ],
+  "james@rebbitai.com": [
+    {
+      "receiver": "darsan02.fullstack@gmail.com",
+      "subject": "Plans for This Weekend",
+      "body": "Hey darshhh,\n\nI was thinking of heading out to the lake with Alex and Mike. We were planning to go on Saturday. Would you like to join us? I think it'd be a lot more fun with you there. Let me know if you're available.\n\nBest,\nJames",
+      "message_id": "<177502729456.6108.4074810911930957493@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 12:38:17"
+    },
+    {
+      "receiver": "dharaitaliya95@gmail.com",
+      "subject": "Plans for the week",
+      "body": "Hey Dhara,\n\nWhat are your plans for this week? I'm thinking of heading to the park on Saturday, do you want to join me? I've been meaning to check out that new cafe near the park too, have you been there yet?\n\nLooking forward to hearing back from you,\nJames",
+      "message_id": "<177502911613.6108.1600846339377404117@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 13:08:38"
+    },
+    {
+      "receiver": "goswamijalpa88@gmail.com",
+      "subject": "Plans for the Weekend",
+      "body": "Hey Jalpa,\n\nI was thinking of heading out for a hike on Saturday. Did you ever want to join me? We could check out that new trail that just opened up. Let me know if you're interested and we can make plans.\n\nBest,\nJames",
+      "message_id": "<177503089288.6108.13973456649768922870@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 13:38:14"
+    },
+    {
+      "receiver": "italiyadarshan3051@gmail.com",
+      "subject": "Weekend Plans?",
+      "body": "Hey daku,\n\nWhat's the plan for the weekend? I was thinking of heading out to the lake on Saturday, and I'd love to have you come along. We could grab some lunch at that new spot that just opened up. Let me know if you're in and we can finalize the details.\n\nHow about Friday night?",
+      "message_id": "<177503269547.6108.7147546954195388075@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 14:08:17"
+    }
+  ],
+  "reachtodarsh@advaitlab.cloud": [
+    {
+      "receiver": "italiyadarshan3051@gmail.com",
+      "subject": "Need Help with Project Timeline",
+      "body": "Hi daku,\n\nHow's the project coming along? I was thinking about the timeline and I'm not sure if we're on track to meet the deadline. Can you give me an update on the current status? I'd appreciate any insight you can share.\n\nThanks,\nDarsh",
+      "message_id": "<177502782970.6108.8321858289933751988@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 12:47:11"
     },
     {
       "receiver": "darshan.aiml01@outlook.com",
-      "subject": "one thing",
-      "body": "Hey dakuu,\n\nJust wanted to touch base about our plans for the upcoming weekend. I know we were thinking of grabbing brunch together, but I also saw that the new exhibit at the art museum is opening that day. Have you given any more thought to which one we should do? Let me know your thoughts and we can finalize plans.\n\nNaomi",
-      "message_id": "<177444680058.13472.8158274720536120931@DESKTOP-QCKVII4>",
-      "sent_at": "2026-03-25 19:23:22"
+      "subject": "Planning for Tokyo Trip",
+      "body": "Hey dakuu,\n\nI'm getting close to finalizing my Tokyo itinerary and was thinking of visiting the Tsukiji Outer Market again. Have you been there recently? What are some must-try dishes I shouldn't miss?\n\nBest,\nDarsh",
+      "message_id": "<177502926942.6108.9395938137098119783@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 13:11:11"
+    },
+    {
+      "receiver": "shrutigajera6@gmail.com",
+      "subject": "Plans for Saturday",
+      "body": "Hey Shruti,\n\nI was thinking of heading out for a hike this Saturday morning, not too sure about the group size yet. Do you want to join and we can finalize the plans then? I was thinking of doing the Oakwood trail.\n\nLet me know if interested.\n\nCheers,\nDarsh",
+      "message_id": "<177503104545.6108.7466774858139367355@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 13:40:47"
+    },
+    {
+      "receiver": "shivangibodarya115@gmail.com",
+      "subject": "Meeting Follow-Up on Friday",
+      "body": "Hi Shivangi,\n\nI was wondering if we're still good to meet on Friday at 2 PM? I've made a few changes to the project plan and I'd like to run them by you before our meeting with Rohan. Let me know if this time still works for you, thanks!\n\nLooking forward to catching up.\n\nBest,\nDarsh",
+      "message_id": "<177503305433.6108.1372565204091838093@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 14:14:16"
+    }
+  ],
+  "naomilucas@rebbitai.com": [
+    {
+      "receiver": "shivangibodarya115@gmail.com",
+      "subject": "Plans for the weekend?",
+      "body": "Hi Shivangi,\n\nI was thinking of checking out the new cafe downtown that serves excellent coffee. Want to join me on Saturday? Or we could also grab brunch at the usual spot if you'd prefer. Let me know your thoughts.\n\nLooking forward to hearing back from you.\n\nNaomi",
+      "message_id": "<177502805266.6108.17534096043201493737@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 12:50:54"
+    },
+    {
+      "receiver": "shrutigajera3105@outlook.com",
+      "subject": "Plans for This Weekend",
+      "body": "Hey Shrutii,\n\nI was thinking of trying out that new brunch place downtown. Have you been there yet? I heard great things about their pancakes and waffles. Want to meet up and try it out together? Let me know what you think.\n\nNaomi",
+      "message_id": "<177502852182.6108.10464082146175120037@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 12:58:43"
+    },
+    {
+      "receiver": "mystiqflowstuidos@gmail.com",
+      "subject": "Planning Our Next Hike",
+      "body": "Hi Prathmesh,\n\nI was thinking about our last conversation about hiking in the mountains, and I'm keen to plan our next trip. Do you have any ideas for a new location? I've been looking at the maps, and I think I found a great spot that's a bit off the beaten path.\n\nBest,\nNaomi",
+      "message_id": "<177503151979.6108.178489036175275656@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 13:48:41"
+    },
+    {
+      "receiver": "darshan.aiml002@gmail.com",
+      "subject": "Weekend Plans",
+      "body": "Hey Darshan,\n\nI was thinking of heading to the mountains for a hike this weekend. Have you ever been to that new trail nearby? I've heard great things about it. \n\nWould the weather be okay for a hike on Saturday?\n\nNaomi",
+      "message_id": "<177503208613.6108.12873607364522995912@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 13:58:08"
     }
   ],
   "shyam@advaitlab.cloud": [
     {
-      "receiver": "shivangibodarya115@gmail.com",
-      "subject": "about that",
-      "body": "Hey Shivangi, \n\nI was thinking of trying out that new cafe near your place and I was wondering if you've been there yet? I've been hearing great reviews about their coffee and pastries. Let me know what you think if you've tried it out, I'd appreciate your recommendations. \n\nHow's your week going so far?",
-      "message_id": "<177444323823.26336.16410604690151200880@DESKTOP-QCKVII4>",
-      "sent_at": "2026-03-25 18:24:00"
-    },
-    {
       "receiver": "mauliksheladiya85@gmail.com",
-      "subject": "just checking",
-      "body": "Hey Maulik, \n\nI was just checking on the project we were supposed to meet about last week with Rohan. I know we were both busy but I wanted to make sure everything is still on track. Do you know if Rohan has confirmed a new meeting time? \n\nLooking forward to hearing back from you.\n\nCheers,\nDarsh",
-      "message_id": "<177444368218.21724.10110157899706711478@DESKTOP-QCKVII4>",
-      "sent_at": "2026-03-25 18:31:24"
+      "subject": "Lunch Plan This Weekend",
+      "body": "Hey Maulik,\n\nI was thinking of heading out for lunch this weekend. Do you have any plans? I tried that new Indian place downtown and it's really good. Would love to catch up with you and get some suggestions on where to go.\n\nWhat's your schedule looking like?\n\nCheers,\nDarsh",
+      "message_id": "<177502816401.6108.18271590597773469953@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 12:52:46"
     },
     {
       "receiver": "darshan.aiml01@gmail.com",
-      "subject": "random thought",
-      "body": "Hey darsh, \n\nI'm looking for a decent spot to grab lunch today and I thought of trying that new sandwich shop near the office. Have you tried it out? Any thoughts on the food? Maybe I'll run into you there if you decide to go. Looking forward to hearing back from you. Take it easy. \n\nCheers, \nDarsh",
-      "message_id": "<177444568669.13472.18119237051820555238@DESKTOP-QCKVII4>",
-      "sent_at": "2026-03-25 19:04:49"
-    }
-  ],
-  "emilycarter@rebbitai.com": [
-    {
-      "receiver": "shrutigajera6@gmail.com",
-      "subject": "small thing",
-      "body": "Hi Shruti,\n\nJust saw the new coffee shop that opened near your place, thought of you. How's the coffee scene been around there so far?",
-      "message_id": "<177444445795.21724.5578665719078062815@DESKTOP-QCKVII4>",
-      "sent_at": "2026-03-25 18:44:19"
+      "subject": "Quick Favor About Sunday",
+      "body": "Hey darsh,\n\nI was thinking about our plans for this Sunday and I wanted to check in with you. Do you still want to meet up for brunch at 11 as we previously discussed? Let me know if you need any changes or if you're not feeling up for it.",
+      "message_id": "<177502878171.6108.3729321585475884670@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 13:03:03"
     },
     {
-      "receiver": "dharaitaliya95@gmail.com",
-      "subject": "small thing",
-      "body": "Subject: Weekend Plans\n\nHey Dhara, \n\nI was thinking of heading to the park on Saturday and was wondering if you'd like to join me. The weather forecast looks great and I thought it would be a good opportunity to catch up. We could grab some lunch there and just enjoy the day. Do you have any other plans in the works?",
-      "message_id": "<177444590449.13472.6502248143176518807@DESKTOP-QCKVII4>",
-      "sent_at": "2026-03-25 19:08:26"
+      "receiver": "shyamitaliya51@gmail.com",
+      "subject": "Watching the IPL",
+      "body": "Hey Shyamii,\n\nJust saw that the IPL is back and was wondering which team you're rooting for this season. Also had a quick question for you, did you manage to catch any of the games last year?\n\nLooking forward to hearing back from you.\n\nBest,\nDarsh",
+      "message_id": "<177503030092.6108.8267446706164463968@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 13:28:22"
+    },
+    {
+      "receiver": "tushargoti069@gmail.com",
+      "subject": "Quick Question About Project",
+      "body": "Hi Tushar,\n\nJust wanted to check in about the project we were discussing last week. Do you have any updates on the deadline? I want to make sure I'm on track with my tasks. Let me know if we can schedule a call to discuss further.\n\nBest,\nDarsh",
+      "message_id": "<177503184935.6108.7622638897046567735@DESKTOP-QCKVII4>",
+      "sent_at": "2026-04-01 13:54:11"
     }
   ]
 }
