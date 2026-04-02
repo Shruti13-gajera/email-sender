@@ -8,3 +8,6 @@ __pycache__/
 
 # VS Code (optional)
 .vscode/
+
+# Logs
+logs/
