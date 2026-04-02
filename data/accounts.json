@@ -2,8 +2,8 @@
   {
     "email": "reachtodarsh@advaitlab.cloud",
     "password": "Darshan@3051",
-    "name": "Darsh",
-    "company": "Advait Lab",
+    "name": "Darshan",
+    "company": "advait_lab",
     "warmup_start_date": "2026-03-25"
   },
   {
@@ -33,5 +33,11 @@
     "name": "James",
     "company": "REBBIT.AI",
     "warmup_start_date": "2026-03-25"
+  },
+  {
+    "email": "new_sender@example.com",
+    "password": "your_app_password",
+    "name": "Sender Name",
+    "company": "Company Name"
   }
 ]
