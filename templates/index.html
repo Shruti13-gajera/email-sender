@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADVAIT | Email Warm-up Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2.5">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="brand">
+                <div class="logo-orb"></div>
+                <h1>ADVAIT</h1>
+                <span class="version">v2.5</span>
+            </div>
+            <div class="status-panel">
+                <div class="toggle-group">
+                    <label class="switch" for="auto-recovery-toggle">
+                        <input type="checkbox" id="auto-recovery-toggle">
+                        <span class="slider round"></span>
+                    </label>
+                    <span class="toggle-label">AUTO-RECOVERY</span>
+                </div>
+                <div id="status-indicator" class="status-indicator idle">
+                    <span class="status-dot"></span>
+                    <span id="status-text">OFFLINE</span>
+                </div>
+                <div class="controls">
+                    <button id="start-btn" class="btn btn-primary"><i class="fas fa-play"></i> START WARMUP</button>
+                    <button id="stop-btn" class="btn btn-danger hidden"><i class="fas fa-stop"></i> STOP</button>
+                </div>
+            </div>
+        </header>
+
+        <div id="toast-container" class="toast-container"></div>
+
+        <section class="stats-overview">
+            <div class="stat-card">
+                <h3>TOTAL SENT</h3>
+                <div class="stat-value" id="total-sent-today">0</div>
+                <div class="stat-meta">Across all accounts</div>
+            </div>
+            <div class="stat-card">
+                <h3>SUCCESS RATE</h3>
+                <div class="stat-value" id="success-rate">--%</div>
+                <div class="stat-meta">24-hour average</div>
+            </div>
+            <div class="stat-card">
+                <h3>CONTACTS</h3>
+                <div class="stat-value" id="receiver-count">0</div>
+                <div class="stat-meta">In address book</div>
+            </div>
+            <div class="stat-card">
+                <h3>RAMP STATUS</h3>
+                <div class="stat-value" id="ramp-day">Day 1</div>
+                <div class="stat-meta">Ramp-up progress</div>
+            </div>
+        </section>
+
+        <section class="receivers-section card-glass">
+            <div class="section-header">
+                <h2>MANAGE RECEIVERS</h2>
+                <button id="toggle-receiver-form" class="btn btn-secondary-outline"><i class="fas fa-user-plus"></i> ADD
+                    NEW</button>
+            </div>
+
+            <form id="add-receiver-form" class="add-receiver-form hidden">
+                <div class="input-group">
+                    <input type="text" id="receiver-name" placeholder="Name" required>
+                </div>
+                <div class="input-group">
+                    <input type="email" id="receiver-email" placeholder="Email Address" required>
+                </div>
+                <button type="submit" class="btn btn-primary">ADD RECEIVER</button>
+            </form>
+
+            <div class="receivers-table-wrapper">
+                <table class="receivers-table">
+                    <thead>
+                        <tr>
+                            <th>NAME</th>
+                            <th>EMAIL</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receivers-list">
+                        <!-- Receivers will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <main>
+            <div class="main-content">
+                <section class="accounts-section">
+                    <div class="section-header">
+                        <h2>ACTIVE ACCOUNTS</h2>
+                        <span class="count-tag" id="account-count">0</span>
+                    </div>
+                    <div id="accounts-grid" class="accounts-grid">
+                        <!-- Account cards will be injected here -->
+                    </div>
+                </section>
+
+                <section class="logs-section">
+                    <div class="section-header">
+                        <h2>LIVE ACTIVITY</h2>
+                        <div class="terminal-status">
+                            <span class="status-pulse"></span> STREAMING
+                        </div>
+                    </div>
+                    <div class="log-container">
+                        <div id="log-viewer" class="log-viewer">
+                            <!-- Logs will be injected here -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Account Modal -->
+    <div id="edit-account-modal" class="modal hidden">
+        <div class="modal-content card-glass">
+            <div class="modal-header">
+                <h2>EDIT ACCOUNT</h2>
+                <button id="close-modal" class="btn-icon" title="Close Modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="edit-account-form">
+                <input type="hidden" id="edit-account-email">
+                <div class="input-group">
+                    <label for="edit-account-name">Display Name</label>
+                    <input type="text" id="edit-account-name" placeholder="Enter name" required title="Account Name">
+                </div>
+                <div class="input-group">
+                    <label for="edit-account-company">Company</label>
+                    <input type="text" id="edit-account-company" placeholder="Enter company" title="Company Name">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">SAVE CHANGES</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=2.5"></script>
+</body>
+
+</html>
