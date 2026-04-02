@@ -1,0 +1,403 @@
+2026-03-26 12:28:33 [MainThread] 
+════════════════════════════════════════════════════════════
+2026-03-26 12:28:33 [MainThread]   🚀  MULTI-DOMAIN WARM-UP  v2 (Improved Deliverability)
+2026-03-26 12:28:33 [MainThread]   📂  Domains    : 2
+2026-03-26 12:28:33 [MainThread]   📧  Accounts   : 5
+2026-03-26 12:28:33 [MainThread]   🌱  Seed accts : 0
+2026-03-26 12:28:33 [MainThread]   📋  Contacts   : 16
+2026-03-26 12:28:33 [MainThread]   🚫  Failed     : 0
+2026-03-26 12:28:33 [MainThread]   🛑  DNS list   : 0
+2026-03-26 12:28:33 [MainThread]   Strategy: Domains PARALLEL, accounts within domain SEQUENTIAL
+2026-03-26 12:28:33 [MainThread]   Hours: Business hours only | Weekends: reduced volume
+2026-03-26 12:28:33 [MainThread] ════════════════════════════════════════════════════════════
+2026-03-26 12:28:33 [MainThread] 
+  ⚠️  DNS CHECKLIST (verify in Hostinger before sending):
+2026-03-26 12:28:33 [MainThread]     SPF  : v=spf1 include:hostinger.com ~all
+2026-03-26 12:28:33 [MainThread]     DKIM : Hostinger panel → Email → DKIM → Enable
+2026-03-26 12:28:33 [MainThread]     DMARC: _dmarc TXT → v=DMARC1; p=quarantine; rua=mailto:postmaster@yourdomain.com
+2026-03-26 12:28:33 [MainThread]     Test at: https://mxtoolbox.com/SuperTool.aspx
+
+2026-03-26 12:28:33 [MainThread]   Domain: advaitlab.cloud → ['reachtodarsh@advaitlab.cloud', 'shyam@advaitlab.cloud']
+2026-03-26 12:28:33 [MainThread]   Domain: rebbitai.com → ['emilycarter@rebbitai.com', 'naomilucas@rebbitai.com', 'james@rebbitai.com']
+2026-03-26 12:28:33 [MainThread] 
+2026-03-26 12:28:33 [MainThread]   ▶ Starting domain 'advaitlab.cloud' in 40s...
+2026-03-26 12:29:13 [domain-advaitlab.cloud] 
+═══════════════════════════════════════════════════════
+2026-03-26 12:29:13 [MainThread]   ▶ Starting domain 'rebbitai.com' in 56s...
+2026-03-26 12:29:13 [domain-advaitlab.cloud]   🌐 DOMAIN: advaitlab.cloud  (2 accounts)
+2026-03-26 12:29:13 [domain-advaitlab.cloud] ═══════════════════════════════════════════════════════
+2026-03-26 12:29:13 [domain-advaitlab.cloud] =======================================================
+2026-03-26 12:29:13 [domain-advaitlab.cloud]   📧  shyam@advaitlab.cloud  |  Day 3/35  |  Limit: 6/day  |  Sent: 0
+2026-03-26 12:29:13 [domain-advaitlab.cloud] =======================================================
+2026-03-26 12:29:13 [domain-advaitlab.cloud]   📋 16 valid contacts  |  🎯 6 to send  |  📌 Resume: row 1
+2026-03-26 12:29:13 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:13 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shyam <thetime.walk001@gmail.com>
+2026-03-26 12:29:13 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:17 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:17 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:17 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:17 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shruti <shrutigajera6@gmail.com>
+2026-03-26 12:29:17 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:19 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:19 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:19 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:19 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shyamm <shyamitaliya26@outlook.com>
+2026-03-26 12:29:19 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:21 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:21 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:21 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:21 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → maulik <mauliksheladiya85@gmail.com>
+2026-03-26 12:29:21 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:24 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:24 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:24 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:24 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → daku <italiyadarshan3051@gmail.com>
+2026-03-26 12:29:24 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:26 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:26 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:26 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:26 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shivangi <shivangibodarya115@gmail.com>
+2026-03-26 12:29:26 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:27 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:27 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:27 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:27 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shrutii <shrutigajera3105@outlook.com>
+2026-03-26 12:29:27 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:29 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:29 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:29 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:29 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → darsh <darshan.aiml01@gmail.com>
+2026-03-26 12:29:29 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:31 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:31 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:31 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:31 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → dhara <dharaitaliya95@gmail.com>
+2026-03-26 12:29:31 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:32 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:32 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:32 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:32 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → darshan <darshan.aiml002@gmail.com>
+2026-03-26 12:29:32 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:34 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:34 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:34 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:34 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → dakuu <darshan.aiml01@outlook.com>
+2026-03-26 12:29:34 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:35 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:35 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:35 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:35 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → darshhh <darsan02.fullstack@gmail.com>
+2026-03-26 12:29:35 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:37 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:37 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:37 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:37 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → darshiii <darshan.aiml002@outlook.com>
+2026-03-26 12:29:37 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:38 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:38 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:38 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:38 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shyamii <shyamitaliya51@gmail.com>
+2026-03-26 12:29:38 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:41 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:41 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:41 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:41 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → drashti <drashtirathod96@gmail.com>
+2026-03-26 12:29:41 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:42 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:42 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:42 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:42 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → jalpa <goswamijalpa88@gmail.com>
+2026-03-26 12:29:42 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:45 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:45 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:45 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:45 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shyam <thetime.walk001@gmail.com>
+2026-03-26 12:29:45 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:46 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:46 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:46 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:46 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shruti <shrutigajera6@gmail.com>
+2026-03-26 12:29:46 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:48 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:48 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:48 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:48 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shyamm <shyamitaliya26@outlook.com>
+2026-03-26 12:29:48 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:29:51 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2026-03-26 12:29:51 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] Groq failed: Error code: 401 - {'error': {'message': 'Invalid API Key', 'type': 'invalid_request_error', 'code': 'invalid_api_key'}}. Skipping contact.
+2026-03-26 12:29:51 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:29:51 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → maulik <mauliksheladiya85@gmail.com>
+2026-03-26 12:29:51 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:32:31 [MainThread] 
+════════════════════════════════════════════════════════════
+2026-03-26 12:32:31 [MainThread]   🚀  MULTI-DOMAIN WARM-UP  v2 (Improved Deliverability)
+2026-03-26 12:32:31 [MainThread]   📂  Domains    : 2
+2026-03-26 12:32:31 [MainThread]   📧  Accounts   : 5
+2026-03-26 12:32:31 [MainThread]   🌱  Seed accts : 0
+2026-03-26 12:32:31 [MainThread]   📋  Contacts   : 16
+2026-03-26 12:32:31 [MainThread]   🚫  Failed     : 0
+2026-03-26 12:32:31 [MainThread]   🛑  DNS list   : 0
+2026-03-26 12:32:31 [MainThread]   Strategy: Domains PARALLEL, accounts within domain SEQUENTIAL
+2026-03-26 12:32:31 [MainThread]   Hours: Business hours only | Weekends: reduced volume
+2026-03-26 12:32:31 [MainThread] ════════════════════════════════════════════════════════════
+2026-03-26 12:32:31 [MainThread] 
+  ⚠️  DNS CHECKLIST (verify in Hostinger before sending):
+2026-03-26 12:32:31 [MainThread]     SPF  : v=spf1 include:hostinger.com ~all
+2026-03-26 12:32:31 [MainThread]     DKIM : Hostinger panel → Email → DKIM → Enable
+2026-03-26 12:32:31 [MainThread]     DMARC: _dmarc TXT → v=DMARC1; p=quarantine; rua=mailto:postmaster@yourdomain.com
+2026-03-26 12:32:31 [MainThread]     Test at: https://mxtoolbox.com/SuperTool.aspx
+
+2026-03-26 12:32:31 [MainThread]   Domain: advaitlab.cloud → ['reachtodarsh@advaitlab.cloud', 'shyam@advaitlab.cloud']
+2026-03-26 12:32:31 [MainThread]   Domain: rebbitai.com → ['emilycarter@rebbitai.com', 'naomilucas@rebbitai.com', 'james@rebbitai.com']
+2026-03-26 12:32:31 [MainThread] 
+2026-03-26 12:32:31 [MainThread]   ▶ Starting domain 'advaitlab.cloud' in 36s...
+2026-03-26 12:33:07 [domain-advaitlab.cloud] 
+═══════════════════════════════════════════════════════
+2026-03-26 12:33:07 [MainThread]   ▶ Starting domain 'rebbitai.com' in 52s...
+2026-03-26 12:33:07 [domain-advaitlab.cloud]   🌐 DOMAIN: advaitlab.cloud  (2 accounts)
+2026-03-26 12:33:07 [domain-advaitlab.cloud] ═══════════════════════════════════════════════════════
+2026-03-26 12:33:07 [domain-advaitlab.cloud] =======================================================
+2026-03-26 12:33:07 [domain-advaitlab.cloud]   📧  reachtodarsh@advaitlab.cloud  |  Day 3/35  |  Limit: 6/day  |  Sent: 0
+2026-03-26 12:33:07 [domain-advaitlab.cloud] =======================================================
+2026-03-26 12:33:07 [domain-advaitlab.cloud]   📋 16 valid contacts  |  🎯 6 to send  |  📌 Resume: row 1
+2026-03-26 12:33:07 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:33:07 [domain-advaitlab.cloud]   [reachtodarsh@advaitlab.cloud] → shyam <thetime.walk001@gmail.com>
+2026-03-26 12:33:07 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:33:10 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 12:33:10 [domain-advaitlab.cloud]   📝 Subject: Checking in, shyam
+2026-03-26 12:33:15 [domain-advaitlab.cloud]   ✅ Sent! Today: 1/6  |  Run: 1/6
+2026-03-26 12:33:15 [domain-advaitlab.cloud]   ⏳ Next send in 4.3 min...
+2026-03-26 12:33:59 [domain-rebbitai.com] 
+═══════════════════════════════════════════════════════
+2026-03-26 12:33:59 [domain-rebbitai.com]   🌐 DOMAIN: rebbitai.com  (3 accounts)
+2026-03-26 12:33:59 [domain-rebbitai.com] ═══════════════════════════════════════════════════════
+2026-03-26 12:33:59 [domain-rebbitai.com] =======================================================
+2026-03-26 12:33:59 [domain-rebbitai.com]   📧  emilycarter@rebbitai.com  |  Day 3/35  |  Limit: 6/day  |  Sent: 0
+2026-03-26 12:33:59 [domain-rebbitai.com] =======================================================
+2026-03-26 12:33:59 [domain-rebbitai.com]   📋 16 valid contacts  |  🎯 6 to send  |  📌 Resume: row 1
+2026-03-26 12:33:59 [domain-rebbitai.com] 
+──────────────────────────────────────────────────
+2026-03-26 12:33:59 [domain-rebbitai.com]   [emilycarter@rebbitai.com] → shyam <thetime.walk001@gmail.com>
+2026-03-26 12:33:59 [domain-rebbitai.com]   🤖 Generating human email (type=followup)...
+2026-03-26 12:34:02 [domain-rebbitai.com] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 12:34:02 [domain-rebbitai.com]   📝 Subject: A note for shyam
+2026-03-26 12:34:10 [domain-rebbitai.com]   ✅ Sent! Today: 1/6  |  Run: 1/6
+2026-03-26 12:34:10 [domain-rebbitai.com]   ⏳ Next send in 6.5 min...
+2026-03-26 12:37:34 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:37:34 [domain-advaitlab.cloud]   [reachtodarsh@advaitlab.cloud] → shruti <shrutigajera6@gmail.com>
+2026-03-26 12:37:34 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 12:37:36 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 12:37:36 [domain-advaitlab.cloud]   📝 Subject: A note for shruti
+2026-03-26 12:37:41 [domain-advaitlab.cloud]   ✅ Sent! Today: 2/6  |  Run: 2/6
+2026-03-26 12:37:41 [domain-advaitlab.cloud]   ⏳ Next send in 10.2 min...
+2026-03-26 12:40:38 [domain-rebbitai.com] 
+──────────────────────────────────────────────────
+2026-03-26 12:40:38 [domain-rebbitai.com]   [emilycarter@rebbitai.com] → shruti <shrutigajera6@gmail.com>
+2026-03-26 12:40:38 [domain-rebbitai.com]   🤖 Generating human email (type=followup)...
+2026-03-26 12:40:40 [domain-rebbitai.com] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 12:40:40 [domain-rebbitai.com]   📝 Subject: Hi shruti, quick note
+2026-03-26 12:40:47 [domain-rebbitai.com]   ✅ Sent! Today: 2/6  |  Run: 2/6
+2026-03-26 12:40:47 [domain-rebbitai.com]   ⏳ Next send in 4.4 min...
+2026-03-26 12:45:13 [domain-rebbitai.com] 
+──────────────────────────────────────────────────
+2026-03-26 12:45:13 [domain-rebbitai.com]   [emilycarter@rebbitai.com] → shyamm <shyamitaliya26@outlook.com>
+2026-03-26 12:45:13 [domain-rebbitai.com]   🤖 Generating human email (type=starter)...
+2026-03-26 12:45:15 [domain-rebbitai.com] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 12:45:15 [domain-rebbitai.com]   📝 Subject: A note for shyamm
+2026-03-26 12:45:19 [domain-rebbitai.com]   ✅ Sent! Today: 3/6  |  Run: 3/6
+2026-03-26 12:45:19 [domain-rebbitai.com]   ☕ Long break: 32.6 min (after 3 emails)...
+2026-03-26 12:47:54 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 12:47:54 [domain-advaitlab.cloud]   [reachtodarsh@advaitlab.cloud] → shyamm <shyamitaliya26@outlook.com>
+2026-03-26 12:47:54 [domain-advaitlab.cloud]   🤖 Generating human email (type=followup)...
+2026-03-26 12:47:56 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 12:47:56 [domain-advaitlab.cloud]   📝 Subject: A quick hello
+2026-03-26 12:48:02 [domain-advaitlab.cloud]   ✅ Sent! Today: 3/6  |  Run: 3/6
+2026-03-26 12:48:02 [domain-advaitlab.cloud]   ☕ Long break: 26.6 min (after 3 emails)...
+2026-03-26 13:14:36 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 13:14:36 [domain-advaitlab.cloud]   [reachtodarsh@advaitlab.cloud] → maulik <mauliksheladiya85@gmail.com>
+2026-03-26 13:14:36 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 13:14:37 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:14:37 [domain-advaitlab.cloud]   📝 Subject: A quick hello
+2026-03-26 13:14:42 [domain-advaitlab.cloud]   ✅ Sent! Today: 4/6  |  Run: 4/6
+2026-03-26 13:14:42 [domain-advaitlab.cloud]   ⏳ Next send in 6.2 min...
+2026-03-26 13:17:53 [domain-rebbitai.com] 
+──────────────────────────────────────────────────
+2026-03-26 13:17:53 [domain-rebbitai.com]   [emilycarter@rebbitai.com] → maulik <mauliksheladiya85@gmail.com>
+2026-03-26 13:17:53 [domain-rebbitai.com]   🤖 Generating human email (type=followup)...
+2026-03-26 13:17:54 [domain-rebbitai.com] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:17:54 [domain-rebbitai.com]   📝 Subject: Thought of you, maulik
+2026-03-26 13:17:58 [domain-rebbitai.com]   ✅ Sent! Today: 4/6  |  Run: 4/6
+2026-03-26 13:17:58 [domain-rebbitai.com]   ⏳ Next send in 9.9 min...
+2026-03-26 13:20:54 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 13:20:54 [domain-advaitlab.cloud]   [reachtodarsh@advaitlab.cloud] → daku <italiyadarshan3051@gmail.com>
+2026-03-26 13:20:54 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 13:20:55 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:20:55 [domain-advaitlab.cloud]   📝 Subject: A quick hello
+2026-03-26 13:20:59 [domain-advaitlab.cloud]   ✅ Sent! Today: 5/6  |  Run: 5/6
+2026-03-26 13:20:59 [domain-advaitlab.cloud]   ⏳ Next send in 6.3 min...
+2026-03-26 13:27:16 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 13:27:16 [domain-advaitlab.cloud]   [reachtodarsh@advaitlab.cloud] → shivangi <shivangibodarya115@gmail.com>
+2026-03-26 13:27:16 [domain-advaitlab.cloud]   🤖 Generating human email (type=starter)...
+2026-03-26 13:27:17 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:27:17 [domain-advaitlab.cloud]   📝 Subject: Just reaching out
+2026-03-26 13:27:21 [domain-advaitlab.cloud]   ✅ Sent! Today: 6/6  |  Run: 6/6
+2026-03-26 13:27:21 [domain-advaitlab.cloud] 
+=======================================================
+2026-03-26 13:27:21 [domain-advaitlab.cloud]   [reachtodarsh@advaitlab.cloud]  ✅ Sent this run: 6  |  Total today: 6/6
+2026-03-26 13:27:21 [domain-advaitlab.cloud]   Day 3/35  |  Next resume: row 7
+2026-03-26 13:27:21 [domain-advaitlab.cloud]   ⏳ 32 days left in ramp
+2026-03-26 13:27:21 [domain-advaitlab.cloud] =======================================================
+2026-03-26 13:27:21 [domain-advaitlab.cloud] 
+  [Domain advaitlab.cloud] Pausing 8.0 min before next account...
+2026-03-26 13:27:50 [domain-rebbitai.com] 
+──────────────────────────────────────────────────
+2026-03-26 13:27:50 [domain-rebbitai.com]   [emilycarter@rebbitai.com] → daku <italiyadarshan3051@gmail.com>
+2026-03-26 13:27:50 [domain-rebbitai.com]   🤖 Generating human email (type=followup)...
+2026-03-26 13:27:51 [domain-rebbitai.com] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:27:51 [domain-rebbitai.com]   📝 Subject: Just reaching out
+2026-03-26 13:27:57 [domain-rebbitai.com]   ✅ Sent! Today: 5/6  |  Run: 5/6
+2026-03-26 13:27:57 [domain-rebbitai.com]   ⏳ Next send in 3.4 min...
+2026-03-26 13:31:19 [domain-rebbitai.com] 
+──────────────────────────────────────────────────
+2026-03-26 13:31:19 [domain-rebbitai.com]   [emilycarter@rebbitai.com] → shivangi <shivangibodarya115@gmail.com>
+2026-03-26 13:31:19 [domain-rebbitai.com]   🤖 Generating human email (type=followup)...
+2026-03-26 13:31:20 [domain-rebbitai.com] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:31:20 [domain-rebbitai.com]   📝 Subject: A quick hello
+2026-03-26 13:31:28 [domain-rebbitai.com]   ✅ Sent! Today: 6/6  |  Run: 6/6
+2026-03-26 13:31:28 [domain-rebbitai.com] 
+=======================================================
+2026-03-26 13:31:28 [domain-rebbitai.com]   [emilycarter@rebbitai.com]  ✅ Sent this run: 6  |  Total today: 6/6
+2026-03-26 13:31:28 [domain-rebbitai.com]   Day 3/35  |  Next resume: row 7
+2026-03-26 13:31:28 [domain-rebbitai.com]   ⏳ 32 days left in ramp
+2026-03-26 13:31:28 [domain-rebbitai.com] =======================================================
+2026-03-26 13:31:28 [domain-rebbitai.com] 
+  [Domain rebbitai.com] Pausing 8.8 min before next account...
+2026-03-26 13:35:21 [domain-advaitlab.cloud] =======================================================
+2026-03-26 13:35:21 [domain-advaitlab.cloud]   📧  shyam@advaitlab.cloud  |  Day 3/35  |  Limit: 6/day  |  Sent: 0
+2026-03-26 13:35:21 [domain-advaitlab.cloud] =======================================================
+2026-03-26 13:35:21 [domain-advaitlab.cloud]   📋 16 valid contacts  |  🎯 6 to send  |  📌 Resume: row 1
+2026-03-26 13:35:21 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 13:35:21 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shyam <thetime.walk001@gmail.com>
+2026-03-26 13:35:21 [domain-advaitlab.cloud]   🤖 Generating human email (type=followup)...
+2026-03-26 13:35:22 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:35:22 [domain-advaitlab.cloud]   📝 Subject: Hope you're well, shyam
+2026-03-26 13:35:26 [domain-advaitlab.cloud]   ✅ Sent! Today: 1/6  |  Run: 1/6
+2026-03-26 13:35:26 [domain-advaitlab.cloud]   ⏳ Next send in 5.9 min...
+2026-03-26 13:40:14 [domain-rebbitai.com] =======================================================
+2026-03-26 13:40:14 [domain-rebbitai.com]   📧  james@rebbitai.com  |  Day 3/35  |  Limit: 6/day  |  Sent: 0
+2026-03-26 13:40:14 [domain-rebbitai.com] =======================================================
+2026-03-26 13:40:14 [domain-rebbitai.com]   📋 16 valid contacts  |  🎯 6 to send  |  📌 Resume: row 1
+2026-03-26 13:40:14 [domain-rebbitai.com] 
+──────────────────────────────────────────────────
+2026-03-26 13:40:14 [domain-rebbitai.com]   [james@rebbitai.com] → shyam <thetime.walk001@gmail.com>
+2026-03-26 13:40:14 [domain-rebbitai.com]   🤖 Generating human email (type=followup)...
+2026-03-26 13:40:15 [domain-rebbitai.com] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:40:15 [domain-rebbitai.com]   📝 Subject: A note for shyam
+2026-03-26 13:40:19 [domain-rebbitai.com]   ✅ Sent! Today: 1/6  |  Run: 1/6
+2026-03-26 13:40:19 [domain-rebbitai.com]   ⏳ Next send in 5.5 min...
+2026-03-26 13:41:19 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 13:41:19 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shruti <shrutigajera6@gmail.com>
+2026-03-26 13:41:19 [domain-advaitlab.cloud]   🤖 Generating human email (type=followup)...
+2026-03-26 13:41:20 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:41:20 [domain-advaitlab.cloud]   📝 Subject: Hope you're well, shruti
+2026-03-26 13:41:24 [domain-advaitlab.cloud]   ✅ Sent! Today: 2/6  |  Run: 2/6
+2026-03-26 13:41:24 [domain-advaitlab.cloud]   ⏳ Next send in 6.8 min...
+2026-03-26 13:45:49 [domain-rebbitai.com] 
+──────────────────────────────────────────────────
+2026-03-26 13:45:49 [domain-rebbitai.com]   [james@rebbitai.com] → shruti <shrutigajera6@gmail.com>
+2026-03-26 13:45:49 [domain-rebbitai.com]   🤖 Generating human email (type=followup)...
+2026-03-26 13:45:50 [domain-rebbitai.com] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:45:50 [domain-rebbitai.com]   📝 Subject: For shruti
+2026-03-26 13:45:53 [domain-rebbitai.com]   ✅ Sent! Today: 2/6  |  Run: 2/6
+2026-03-26 13:45:53 [domain-rebbitai.com]   ⏳ Next send in 7.1 min...
+2026-03-26 13:48:10 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 13:48:10 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shyamm <shyamitaliya26@outlook.com>
+2026-03-26 13:48:10 [domain-advaitlab.cloud]   🤖 Generating human email (type=followup)...
+2026-03-26 13:48:11 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:48:11 [domain-advaitlab.cloud]   📝 Subject: Just reaching out
+2026-03-26 13:48:16 [domain-advaitlab.cloud]   ✅ Sent! Today: 3/6  |  Run: 3/6
+2026-03-26 13:48:16 [domain-advaitlab.cloud]   ☕ Long break: 29.5 min (after 3 emails)...
+2026-03-26 13:52:57 [domain-rebbitai.com] 
+──────────────────────────────────────────────────
+2026-03-26 13:52:57 [domain-rebbitai.com]   [james@rebbitai.com] → shyamm <shyamitaliya26@outlook.com>
+2026-03-26 13:52:57 [domain-rebbitai.com]   🤖 Generating human email (type=followup)...
+2026-03-26 13:52:58 [domain-rebbitai.com] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 13:52:58 [domain-rebbitai.com]   📝 Subject: Hey shyamm
+2026-03-26 13:53:03 [domain-rebbitai.com]   ✅ Sent! Today: 3/6  |  Run: 3/6
+2026-03-26 13:53:03 [domain-rebbitai.com]   ☕ Long break: 30.9 min (after 3 emails)...
+2026-03-26 14:17:47 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 14:17:47 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → maulik <mauliksheladiya85@gmail.com>
+2026-03-26 14:17:47 [domain-advaitlab.cloud]   🤖 Generating human email (type=followup)...
+2026-03-26 14:17:49 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 14:17:49 [domain-advaitlab.cloud]   📝 Subject: A quick hello
+2026-03-26 14:17:54 [domain-advaitlab.cloud]   ✅ Sent! Today: 4/6  |  Run: 4/6
+2026-03-26 14:17:54 [domain-advaitlab.cloud]   ⏳ Next send in 9.9 min...
+2026-03-26 14:23:58 [domain-rebbitai.com] 
+──────────────────────────────────────────────────
+2026-03-26 14:23:58 [domain-rebbitai.com]   [james@rebbitai.com] → maulik <mauliksheladiya85@gmail.com>
+2026-03-26 14:23:58 [domain-rebbitai.com]   🤖 Generating human email (type=followup)...
+2026-03-26 14:23:59 [domain-rebbitai.com] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 14:23:59 [domain-rebbitai.com]   📝 Subject: A note for maulik
+2026-03-26 14:24:03 [domain-rebbitai.com]   ✅ Sent! Today: 4/6  |  Run: 4/6
+2026-03-26 14:24:03 [domain-rebbitai.com]   ⏳ Next send in 8.3 min...
+2026-03-26 14:27:49 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 14:27:49 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → daku <italiyadarshan3051@gmail.com>
+2026-03-26 14:27:49 [domain-advaitlab.cloud]   🤖 Generating human email (type=followup)...
+2026-03-26 14:27:50 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 14:27:50 [domain-advaitlab.cloud]   📝 Subject: Just reaching out
+2026-03-26 14:27:53 [domain-advaitlab.cloud]   ✅ Sent! Today: 5/6  |  Run: 5/6
+2026-03-26 14:27:53 [domain-advaitlab.cloud]   ⏳ Next send in 5.5 min...
+2026-03-26 14:32:22 [domain-rebbitai.com] 
+──────────────────────────────────────────────────
+2026-03-26 14:32:22 [domain-rebbitai.com]   [james@rebbitai.com] → daku <italiyadarshan3051@gmail.com>
+2026-03-26 14:32:22 [domain-rebbitai.com]   🤖 Generating human email (type=followup)...
+2026-03-26 14:32:23 [domain-rebbitai.com] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 14:32:23 [domain-rebbitai.com]   📝 Subject: For daku
+2026-03-26 14:32:26 [domain-rebbitai.com]   ✅ Sent! Today: 5/6  |  Run: 5/6
+2026-03-26 14:32:26 [domain-rebbitai.com]   ⏳ Next send in 6.9 min...
+2026-03-26 14:33:22 [domain-advaitlab.cloud] 
+──────────────────────────────────────────────────
+2026-03-26 14:33:22 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud] → shivangi <shivangibodarya115@gmail.com>
+2026-03-26 14:33:22 [domain-advaitlab.cloud]   🤖 Generating human email (type=followup)...
+2026-03-26 14:33:23 [domain-advaitlab.cloud] HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-26 14:33:23 [domain-advaitlab.cloud]   📝 Subject: Thought of you, shivangi
+2026-03-26 14:33:32 [domain-advaitlab.cloud]   ✅ Sent! Today: 6/6  |  Run: 6/6
+2026-03-26 14:33:32 [domain-advaitlab.cloud] 
+=======================================================
+2026-03-26 14:33:32 [domain-advaitlab.cloud]   [shyam@advaitlab.cloud]  ✅ Sent this run: 6  |  Total today: 6/6
+2026-03-26 14:33:32 [domain-advaitlab.cloud]   Day 3/35  |  Next resume: row 7
+2026-03-26 14:33:32 [domain-advaitlab.cloud]   ⏳ 32 days left in ramp
+2026-03-26 14:33:32 [domain-advaitlab.cloud] =======================================================
+2026-03-26 14:33:32 [domain-advaitlab.cloud] 
+  ✅ Domain advaitlab.cloud — all accounts done for today.

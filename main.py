@@ -11,6 +11,7 @@ from email.mime.text import MIMEText
 from email.utils import make_msgid
 from dotenv import load_dotenv
 from groq import Groq
+from imap_utils import check_email_placement
 
 
 LOCK_FILE = "warmup.lock"
@@ -224,38 +225,38 @@ def load_receivers_from_book():
 
     return receivers
 
-SENDERS = load_senders()
-RECEIVERS = load_receivers_from_book()
+SENDERS = []
+RECEIVERS = []
+state = {}
+message_log = {}
 
-state = load_json(STATE_FILE, {})
-message_log = load_json(MESSAGE_LOG_FILE, {})
+def load_data():
+    global SENDERS, RECEIVERS, state, message_log
+    SENDERS = load_senders()
+    RECEIVERS = load_receivers_from_book()
+    state = load_json(STATE_FILE, {})
+    message_log = load_json(MESSAGE_LOG_FILE, {})
 
-# ==========================================================
-# STATE INIT
-# ==========================================================
+    if "warmup_start_date" not in state:
+        state["warmup_start_date"] = datetime.now().strftime("%Y-%m-%d")
 
-if "warmup_start_date" not in state:
-    state["warmup_start_date"] = datetime.now().strftime("%Y-%m-%d")
+    if "daily_counts" not in state:
+        state["daily_counts"] = {}
 
-if "daily_counts" not in state:
-    state["daily_counts"] = {}
+    if "sent_pairs_today" not in state:
+        state["sent_pairs_today"] = {}
 
-if "sent_pairs_today" not in state:
-    state["sent_pairs_today"] = {}
+    if "receiver_history" not in state:
+        state["receiver_history"] = {}
 
-if "receiver_history" not in state:
-    state["receiver_history"] = {}
+    if "domain_daily_counts" not in state:
+        state["domain_daily_counts"] = {}
 
-if "domain_daily_counts" not in state:
-    state["domain_daily_counts"] = {}
+    if "global_receiver_index" not in state:
+        state["global_receiver_index"] = 0
 
-# CHANGED: Global shared receiver pointer (Round Robin)
-if "global_receiver_index" not in state:
-    state["global_receiver_index"] = 0
-
-# CHANGED: per-day batch tracking (how many sent since last long break)
-if "batch_counts" not in state:
-    state["batch_counts"] = {}
+    if "batch_counts" not in state:
+        state["batch_counts"] = {}
 
 # ==========================================================
 # SAVE HELPERS
@@ -578,15 +579,16 @@ def init_sender_log(sender_email):
     if sender_email not in message_log:
         message_log[sender_email] = []
 
-def log_sent_message(sender_email, receiver_email, subject, body, message_id):
+def log_sent_message(sender_email, receiver_email, subject, body, message_id, placement="NOT_FOUND"):
     sender_email = sender_email.lower()
     init_sender_log(sender_email)
-
+    
     message_log[sender_email].append({
         "receiver": receiver_email,
         "subject": subject,
         "body": body,
         "message_id": message_id,
+        "placement": placement,
         "sent_at": now()
     })
 
@@ -601,9 +603,16 @@ def get_recent_sent_to_receiver(sender_email, receiver_email, limit=3):
     matches = [m for m in message_log[sender_email] if m["receiver"].lower() == receiver_email.lower()]
     return matches[-limit:] if matches else []
 
-# ==========================================================
-# SEND EMAIL
-# ==========================================================
+def get_smtp_session(sender):
+    """Establish a fresh SMTP connection and login."""
+    try:
+        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=20)
+        server.starttls()
+        server.login(sender["email"], sender["password"])
+        return server
+    except Exception as e:
+        # Silently return None on failure
+        return None
 
 def send_email(sender, receiver_email, subject, body):
     # ONLY print sender -> receiver
@@ -613,21 +622,37 @@ def send_email(sender, receiver_email, subject, body):
     msg["Subject"] = subject
     msg["From"] = sender["email"]
     msg["To"] = receiver_email
-    msg["Reply-To"] = sender["email"]  # Explicitly set reply-to
-    msg["Date"] = datetime.now().strftime("%a, %d %b %Y %H:%M:%S %z") # Explicit Date
+    msg["Reply-To"] = sender["email"]
+    msg["Date"] = datetime.now().strftime("%a, %d %b %Y %H:%M:%S %z")
     msg["Message-ID"] = make_msgid()
 
+    server = get_smtp_session(sender)
+    if not server:
+        return False
+
     try:
-        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=30) as server:
-            server.starttls()
-            server.login(sender["email"], sender["password"])
+        with server:
             server.send_message(msg)
 
         increment_sent_today(sender["email"])
         increment_domain_sent_today(sender_domain(sender["email"]))
         mark_pair_sent(sender["email"], receiver_email)
         log_receiver_hit(receiver_email, sender["email"])
-        log_sent_message(sender["email"], receiver_email, subject, body, msg["Message-ID"])
+        # Placement Detection (New)
+        print(f"[{now()}] Waiting 7s for placement check...")
+        time.sleep(7)
+        
+        placement = "NOT_FOUND"
+        receiver_acc = next((s for s in SENDERS if s["email"].lower() == receiver_email.lower()), None)
+        
+        if receiver_acc:
+            print(f"[{now()}] Checking placement in {receiver_email}...")
+            placement = check_email_placement(receiver_email, receiver_acc["password"], msg["Message-ID"])
+            print(f"[{now()}] Result: {placement}")
+        else:
+            print(f"[{now()}] External receiver, skipping IMAP check.")
+
+        log_sent_message(sender["email"], receiver_email, subject, body, msg["Message-ID"], placement)
 
         save_state()
         save_message_log()
@@ -635,7 +660,6 @@ def send_email(sender, receiver_email, subject, body):
         return True
 
     except Exception:
-        # NO terminal print on error
         return False
 
 # ==========================================================
@@ -801,6 +825,7 @@ def run_network_cycle():
 # ==========================================================
 
 if __name__ == "__main__":
+    load_data()
 
     # ------------------------------------------------------
     # REPLY RECORD MODE
