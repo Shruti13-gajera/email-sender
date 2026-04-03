@@ -33,11 +33,5 @@
     "name": "James",
     "company": "REBBIT.AI",
     "warmup_start_date": "2026-03-25"
-  },
-  {
-    "email": "new_sender@example.com",
-    "password": "your_app_password",
-    "name": "Sender Name",
-    "company": "Company Name"
   }
 ]

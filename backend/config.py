@@ -1,9 +1,14 @@
 import os
 from dotenv import load_dotenv
 
+# Project root = parent of the `backend` package (same folder as run.py).
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
-load_dotenv(os.path.join(BASE_DIR, ".env"))
+# Load secrets from project root only — not from venv/Scripts/.env
+_root_env = os.path.join(BASE_DIR, ".env")
+load_dotenv(_root_env)
+# Optional: also pick up a .env in the current working directory when you run tools from elsewhere
+load_dotenv()
 
 # Data File Paths
 ACCOUNTS_FILE = os.path.join(DATA_DIR, "accounts.json")

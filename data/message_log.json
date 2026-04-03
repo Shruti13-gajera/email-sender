@@ -50,13 +50,6 @@
       "sent_at": "2026-04-01 18:48:15"
     },
     {
-      "receiver": "test@example.com",
-      "subject": "Catching up on Plans",
-      "body": "Hey Test User,\n\nI was thinking about our conversation last week and I wanted to check in on the plans for the upcoming project. Have you made any progress on the timeline? I was thinking it would be great to touch base soon to make sure we're both on the same page.\n\nLooking forward to hearing from you and catching up soon.\n\nBest,\nEmily",
-      "message_id": "<177505000032.11968.14483813766229425483@SHYAM-ITALIYA.bbrouter>",
-      "sent_at": "2026-04-01 18:56:43"
-    },
-    {
       "receiver": "shivangibodarya115@gmail.com",
       "subject": "Plans for This Weekend",
       "body": "Hey Shivangi,\n\nI was thinking of heading to the park this weekend and was wondering if you'd like to join me. It's supposed to be a nice day and I could really use some company. Would you be up for a picnic? Let me know and we can make plans.\n\nEmily",
@@ -138,13 +131,6 @@
       "body": "Hey daku,\n\nWhat's the plan for the weekend? I was thinking of heading out to the lake on Saturday, and I'd love to have you come along. We could grab some lunch at that new spot that just opened up. Let me know if you're in and we can finalize the details.\n\nHow about Friday night?",
       "message_id": "<177503269547.6108.7147546954195388075@DESKTOP-QCKVII4>",
       "sent_at": "2026-03-28 14:08:17"
-    },
-    {
-      "receiver": "mystiqflowstuidos@gmail.com",
-      "subject": "Quick Update on Upcoming Project",
-      "body": "Hi Prathmesh,\n\nI was thinking about our conversation last week and I wanted to follow up on the project timeline. Are you still planning to start on it next Monday? I've made some changes to the initial plan and I think it would be beneficial to discuss them before we begin.\n\nLooking forward to your response.\n\nBest,\nJames",
-      "message_id": "<177504936894.11968.18143095933840937370@SHYAM-ITALIYA.bbrouter>",
-      "sent_at": "2026-04-01 18:46:11"
     },
     {
       "receiver": "darsan02.fullstack@gmail.com",
@@ -233,13 +219,6 @@
       "sent_at": "2026-04-01 18:34:29"
     },
     {
-      "receiver": "shyamitaliya01@gmail.com",
-      "subject": "Watching your New Video Tonight",
-      "body": "Hey shyawwwww,\n\nI saw you posted a new video the other day and I wanted to ask, what inspired you to create it? Looking forward to watching it tonight and seeing what you've been up to. How's life been treating you lately?\n\nBest,\nDarsh",
-      "message_id": "<177504982744.11968.4114542091078108197@SHYAM-ITALIYA.bbrouter>",
-      "sent_at": "2026-04-01 18:53:49"
-    },
-    {
       "receiver": "darshan.aiml002@gmail.com",
       "subject": "Catching up this weekend",
       "body": "Hey darshan, \n\nHow was your trip? I was thinking of heading out on Saturday, want to grab coffee or something? I've been meaning to try out that new cafe downtown. Do you have any plans for the weekend?",
@@ -283,6 +262,14 @@
       "message_id": "<177513821858.10216.6972820965056964870@DESKTOP-QCKVII4>",
       "placement": "NOT_FOUND",
       "sent_at": "2026-04-02 19:27:07"
+    },
+    {
+      "receiver": "italiyadarshan3051@gmail.com",
+      "subject": "Checking in",
+      "body": "Just wanted to see how you are doing.",
+      "message_id": "<177519504054.15304.6568585447139071677@SHYAM-ITALIYA.bbrouter>",
+      "placement": "NOT_FOUND",
+      "sent_at": "2026-04-03 11:14:10"
     }
   ],
   "naomilucas@rebbitai.com": [
@@ -299,13 +286,6 @@
       "body": "Hey Shrutii,\n\nI was thinking of trying out that new brunch place downtown. Have you been there yet? I heard great things about their pancakes and waffles. Want to meet up and try it out together? Let me know what you think.\n\nNaomi",
       "message_id": "<177502852182.6108.10464082146175120037@DESKTOP-QCKVII4>",
       "sent_at": "2026-03-28 12:58:43"
-    },
-    {
-      "receiver": "mystiqflowstuidos@gmail.com",
-      "subject": "Planning Our Next Hike",
-      "body": "Hi Prathmesh,\n\nI was thinking about our last conversation about hiking in the mountains, and I'm keen to plan our next trip. Do you have any ideas for a new location? I've been looking at the maps, and I think I found a great spot that's a bit off the beaten path.\n\nBest,\nNaomi",
-      "message_id": "<177503151979.6108.178489036175275656@DESKTOP-QCKVII4>",
-      "sent_at": "2026-03-28 13:48:41"
     },
     {
       "receiver": "darshan.aiml002@gmail.com",
@@ -327,13 +307,6 @@
       "body": "Hi Jalpa,\n\nI was thinking of trying out that new hiking trail on Saturday. Are you up for it? The weather forecast looks decent. Let me know if you're in or not, and we can make plans.",
       "message_id": "<177504902915.11968.10919070135006290855@SHYAM-ITALIYA.bbrouter>",
       "sent_at": "2026-04-01 18:40:31"
-    },
-    {
-      "receiver": "test2@example.com",
-      "subject": "Update on Our Weekend Plans",
-      "body": "Hey Test2,\n\nI was thinking we could meet up on Saturday at 2 PM at the usual spot. I was also thinking about trying out that new restaurant that just opened up downtown. Have you been there yet? Would love to get your thoughts on it.\n\nLooking forward to catching up with you.\n\nNaomi",
-      "message_id": "<177505003141.10180.8834917490586652215@SHYAM-ITALIYA.bbrouter>",
-      "sent_at": "2026-04-01 18:57:13"
     },
     {
       "receiver": "mauliksheladiya85@gmail.com",
