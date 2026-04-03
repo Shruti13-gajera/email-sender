@@ -5,8 +5,12 @@ import os
 import csv
 import logging
 import threading
+import uuid
+import urllib.parse
+import re
 from datetime import datetime
 from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 from email.utils import make_msgid
 from groq import Groq
 from imap_utils import check_email_placement
@@ -185,7 +189,7 @@ class WarmupEngine:
             previous_email=previous_email if previous_email else "None"
         )
         
-        for _ in range(3):
+        for attempt in range(3):
             try:
                 response = self._get_groq().chat.completions.create(
                     model=AI_MODEL,
@@ -194,7 +198,9 @@ class WarmupEngine:
                 )
                 text = response.choices[0].message.content.strip()
                 # Spam Score check
-                if sum(word in text.lower() for word in SPAM_WORDS) > 0: continue
+                if sum(word in text.lower() for word in SPAM_WORDS) > 0:
+                    logger.warning(f"AI response contains spam words. Attempt {attempt+1}/3")
+                    continue
                 
                 if "Subject:" in text:
                     parts = text.split("Subject:", 1)
@@ -203,22 +209,49 @@ class WarmupEngine:
                     if first_nl != -1:
                         return body_sub[:first_nl].strip(), body_sub[first_nl+1:].strip()
                 return "Quick question", text
-            except: continue
+            except Exception as e:
+                if "401" in str(e):
+                    logger.error(f"❌ Groq API Unauthorized (401). Please check your API key in .env")
+                else:
+                    logger.error(f"❌ AI Generation Error: {e}")
+                continue
         return "Checking in", "Just wanted to see how you are doing."
 
     # --- Sending ---
     def send_email(self, sender, receiver_email, subject, body):
         logger.info(f"{sender['email']} -> {receiver_email}")
         
-        msg = MIMEText(body, _charset="utf-8")
-        msg["Subject"] = subject
-        msg["From"] = sender["email"]
-        msg["To"] = receiver_email
-        msg["Reply-To"] = sender["email"]
-        msg["Date"] = datetime.now().strftime("%a, %d %b %Y %H:%M:%S %z")
-        msg["Message-ID"] = make_msgid()
-        
         try:
+            tracking_id = str(uuid.uuid4())
+            
+            # Prepare HTML Body with Click and Open Tracking
+            html_body = body.replace("\n", "<br>")
+            
+            # Click Tracking: Replace links
+            def replace_link(match):
+                url = match.group(0)
+                encoded_url = urllib.parse.quote(url)
+                return f"{TRACKING_BASE_URL}/track/click?tid={tracking_id}&url={encoded_url}"
+
+            link_regex = r'https?://[^\s<>"]+|www\.[^\s<>"]+'
+            html_body = re.sub(link_regex, replace_link, html_body)
+            
+            # Open Tracking Pixel
+            pixel_url = f"{TRACKING_BASE_URL}/track/pixel.png?tid={tracking_id}"
+            html_body += f'<img src="{pixel_url}" width="1" height="1" style="display:none;" alt="">'
+            
+            # Construct Multipart Message
+            msg = MIMEMultipart("alternative")
+            msg["Subject"] = subject
+            msg["From"] = sender["email"]
+            msg["To"] = receiver_email
+            msg["Reply-To"] = sender["email"]
+            msg["Date"] = datetime.now().strftime("%a, %d %b %Y %H:%M:%S %z")
+            msg["Message-ID"] = make_msgid()
+
+            msg.attach(MIMEText(body, "plain", "utf-8"))
+            msg.attach(MIMEText(f"<html><body>{html_body}</body></html>", "html", "utf-8"))
+
             with smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=30) as server:
                 server.starttls()
                 server.login(sender["email"], sender["password"])
@@ -244,9 +277,13 @@ class WarmupEngine:
             # Placement Check
             time.sleep(7)
             placement = "NOT_FOUND"
+            status = "Sent"
             rec_acc = next((s for s in self.senders if s["email"].lower() == rec_email), None)
             if rec_acc:
                 placement = check_email_placement(rec_email, rec_acc["password"], msg["Message-ID"])
+            
+            if placement in ["INBOX", "SPAM"]:
+                status = "Delivered"
 
             # Log Message
             if email not in self.message_log: self.message_log[email] = []
@@ -255,13 +292,17 @@ class WarmupEngine:
                 "subject": subject,
                 "body": body,
                 "message_id": msg["Message-ID"],
+                "tracking_id": tracking_id,
                 "placement": placement,
-                "sent_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                "status": status,
+                "sent_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "opened_at": None,
+                "clicked_at": None
             })
             self.save_all()
             return True
         except Exception as e:
-            logger.error(f"Error sending from {sender['email']}: {e}")
+            logger.error(f"❌ Error sending from {sender['email']}: {e}")
             return False
 
     def maybe_send_email(self, sender, limit):
@@ -289,7 +330,7 @@ class WarmupEngine:
 
     # --- Main Loop ---
     def run(self):
-        logger.info("Engine thread starting...")
+        logger.debug("Engine thread starting...")
         if not self.load_data(): return
         
         while not self.stop_event.is_set():
@@ -315,7 +356,7 @@ class WarmupEngine:
                     batch_today = self.state.get("batch_counts", {}).get(email, {}).get(today, 0)
                     if batch_today >= LONG_BREAK_AFTER_EVERY:
                         wait = random.randint(MIN_LONG_BREAK, MAX_LONG_BREAK)
-                        logger.info(f"Long break for {email}: {round(wait/60, 1)}min")
+                        logger.debug(f"Long break for {email}: {round(wait/60, 1)}min")
                         # Reset batch count for this sender by just continuing without resetting 
                         # actually the master script resets it here:
                         if email in self.state["batch_counts"]:
@@ -335,6 +376,7 @@ class WarmupEngine:
 
                 if not any_sent_this_round:
                     wait = random.randint(MIN_CYCLE_SLEEP, MAX_CYCLE_SLEEP)
+                    logger.info(f"Nothing to send. Sleeping for {wait}s...")
                     self.stop_event.wait(wait)
 
             except Exception as e:

@@ -4,10 +4,13 @@ import logging
 import os
 import re
 import json
+import uuid
+import urllib.parse
 from datetime import datetime
 from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 from email.utils import make_msgid
-from backend.config import SMTP_SERVER, SMTP_PORT, ACCOUNTS_FILE, STATE_FILE, MESSAGE_LOG_FILE, DATA_DIR
+from backend.config import SMTP_SERVER, SMTP_PORT, ACCOUNTS_FILE, STATE_FILE, MESSAGE_LOG_FILE, DATA_DIR, TRACKING_BASE_URL
 from backend.utils.helpers import load_json, save_json
 from imap_utils import check_email_placement
 
@@ -52,13 +55,35 @@ class EmailService:
             return False, "Sender account not found"
 
         try:
-            msg = MIMEText(body, _charset="utf-8")
+            tracking_id = str(uuid.uuid4())
+            
+            # Prepare HTML Body with Click and Open Tracking
+            html_body = body.replace("\n", "<br>")
+            
+            # Click Tracking: Replace links
+            def replace_link(match):
+                url = match.group(0)
+                encoded_url = urllib.parse.quote(url)
+                return f"{TRACKING_BASE_URL}/track/click?tid={tracking_id}&url={encoded_url}"
+
+            link_regex = r'https?://[^\s<>"]+|www\.[^\s<>"]+'
+            html_body = re.sub(link_regex, replace_link, html_body)
+            
+            # Open Tracking Pixel
+            pixel_url = f"{TRACKING_BASE_URL}/track/pixel.png?tid={tracking_id}"
+            html_body += f'<img src="{pixel_url}" width="1" height="1" style="display:none;" alt="">'
+            
+            # Construct Multipart Message
+            msg = MIMEMultipart("alternative")
             msg["Subject"] = subject
             msg["From"] = sender_email
             msg["To"] = receiver_email
             msg["Reply-To"] = sender_email
             msg["Date"] = datetime.now().strftime("%a, %d %b %Y %H:%M:%S %z")
             msg["Message-ID"] = make_msgid()
+
+            msg.attach(MIMEText(body, "plain", "utf-8"))
+            msg.attach(MIMEText(f"<html><body>{html_body}</body></html>", "html", "utf-8"))
 
             session = EmailService.get_smtp_session(sender_acc)
             if not session:
@@ -88,9 +113,13 @@ class EmailService:
             # Placement Detection
             time.sleep(7)
             placement = "NOT_FOUND"
+            status = "Sent"
             receiver_acc = next((acc for acc in accounts_data if acc.get("email").lower() == rec_email), None)
             if receiver_acc:
                 placement = check_email_placement(rec_email, receiver_acc["password"], msg["Message-ID"])
+            
+            if placement in ["INBOX", "SPAM"]:
+                status = "Delivered"
 
             # Log Message
             logs_data = load_json(MESSAGE_LOG_FILE, {})
@@ -101,8 +130,12 @@ class EmailService:
                 "subject": subject,
                 "body": body,
                 "message_id": msg["Message-ID"],
+                "tracking_id": tracking_id,
                 "placement": placement,
-                "sent_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                "status": status,
+                "sent_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "opened_at": None,
+                "clicked_at": None
             })
             save_json(MESSAGE_LOG_FILE, logs_data)
 

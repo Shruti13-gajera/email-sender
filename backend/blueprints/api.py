@@ -1,4 +1,5 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, redirect, make_response
+from datetime import datetime
 from backend.services.warmup_service import WarmupService
 from backend.services.account_service import AccountService
 from backend.services.email_service import EmailService
@@ -73,14 +74,67 @@ def logs():
         for sender, messages in logs_data.items():
             for msg in messages:
                 placement = msg.get("placement", "NOT_FOUND")
-                placement_tag = f" [{placement}]" if placement != "NOT_FOUND" else ""
+                status = msg.get("status", "Sent")
+                status_tag = f" [{status}]"
+                placement_tag = f" ({placement})" if placement != "NOT_FOUND" else ""
+                
                 all_logs.append({
                     "time": msg.get("sent_at", "Unknown"),
-                    "msg": f"[{sender}] -> {msg.get('receiver')}: {msg.get('subject')}{placement_tag}"
+                    "msg": f"[{sender}] -> {msg.get('receiver')}: {msg.get('subject')}{status_tag}{placement_tag}"
                 })
         all_logs.sort(key=lambda x: x["time"], reverse=True)
         return jsonify(all_logs[:50])
     return jsonify(logs_data[-50:])
+
+@api_bp.route("/track/pixel.png")
+def track_pixel():
+    tid = request.args.get("tid")
+    if tid:
+        update_log_status(tid, "Opened", "opened_at")
+    
+    # Return 1x1 transparent PNG
+    pixel_data = (
+        b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+        b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01"
+        b"\x00\x00\x05\x00\x01\r\n\x2e\x2e\x00\x00\x00\x00IEND\xaeB`\x82"
+    )
+    response = make_response(pixel_data)
+    response.headers.set("Content-Type", "image/png")
+    response.headers.set("Cache-Control", "no-cache, no-store, must-revalidate")
+    return response
+
+@api_bp.route("/track/click")
+def track_click():
+    tid = request.args.get("tid")
+    url = request.args.get("url")
+    if tid:
+        update_log_status(tid, "Clicked", "clicked_at")
+    
+    if url:
+        return redirect(url)
+    return "Link tracking active", 200
+
+def update_log_status(tid, new_status, timestamp_field):
+    logs = load_json(MESSAGE_LOG_FILE, {})
+    if not isinstance(logs, dict): return
+    
+    modified = False
+    for sender in logs:
+        for msg in logs[sender]:
+            if msg.get("tracking_id") == tid:
+                # Don't downgrade status (e.g. if already Clicked, don't set to Opened)
+                current_status = msg.get("status", "Sent")
+                status_priority = {"Sent": 1, "Delivered": 2, "Opened": 3, "Clicked": 4}
+                if status_priority.get(new_status, 0) > status_priority.get(current_status, 0):
+                    msg["status"] = new_status
+                
+                msg[timestamp_field] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                modified = True
+                break
+        if modified: break
+    
+    if modified:
+        save_json(MESSAGE_LOG_FILE, logs)
 
 @api_bp.route("/receivers", methods=["GET"])
 def get_receivers():

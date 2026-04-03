@@ -6,9 +6,9 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 # Load secrets from project root only — not from venv/Scripts/.env
 _root_env = os.path.join(BASE_DIR, ".env")
-load_dotenv(_root_env)
+load_dotenv(_root_env, override=True)
 # Optional: also pick up a .env in the current working directory when you run tools from elsewhere
-load_dotenv()
+load_dotenv(override=True)
 
 # Data File Paths
 ACCOUNTS_FILE = os.path.join(DATA_DIR, "accounts.json")
@@ -17,6 +17,9 @@ MESSAGE_LOG_FILE = os.path.join(DATA_DIR, "message_log.json")
 BOOK_CSV = os.path.join(DATA_DIR, "book.csv")
 CONFIG_FILE = os.path.join(DATA_DIR, "config.json")
 LOCK_FILE = os.path.join(BASE_DIR, "warmup.lock")
+
+# Tracking Settings
+TRACKING_BASE_URL = os.getenv("TRACKING_BASE_URL", "http://localhost:5000/api")
 
 # SMTP Settings
 SMTP_SERVER = "smtp.hostinger.com"
@@ -89,23 +92,17 @@ SUBJECTS = [
 ]
 
 EMAIL_PROMPT = """
-You are a real person sending a natural email to someone you already know.
+You are a real person sending a natural, professional yet slightly casual email to someone you already have a working or personal relationship with.
 
 STRICT RULES:
-- 45 to 95 words
-- Human tone
-- No sales
-- No promotion
-- No marketing
-- No links
-- No attachments
-- No spammy words
-- Avoid "hope you're doing well"
-- Feels like a real inbox conversation
-- Slightly casual
-- Safe for Gmail / Outlook
-- Can ask one simple question
-- Plain text style
+- Length: 75 to 125 words (must be substantial but concise)
+- Human tone: Sound like a busy but friendly person, not a bot.
+- Reliable Content: Add 1-2 specific, realistic details to make the email feel like a real check-in or follow-up (e.g., mentioning a quick thought on a recent topic, a project update, or a scheduling question).
+- Avoid Clichés: Do NOT use "hope you're doing well" or "hope this finds you healthy."
+- No Spam: No sales, no marketing, no promotion, no links, no attachments.
+- No Spammy Words: Stay far away from words like "guaranteed," "profit," "limited time," or "act now."
+- Plain Text Style: No formal sign-offs like "Best Regards" unless it feels completely natural.
+- Can ask one simple question related to the context.
 
 TYPE: {email_type}
 SENDER NAME: {sender_name}
