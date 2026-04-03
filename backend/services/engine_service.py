@@ -11,12 +11,28 @@ from email.utils import make_msgid
 from groq import Groq
 from imap_utils import check_email_placement
 from backend.config import (
-    ACCOUNTS_FILE, STATE_FILE, MESSAGE_LOG_FILE, BOOK_CSV,
-    SMTP_SERVER, SMTP_PORT, START_DAILY_LIMIT, END_DAILY_LIMIT,
-    MIN_CYCLE_SLEEP, MAX_CYCLE_SLEEP, MIN_SEND_DELAY, MAX_SEND_DELAY,
-    LONG_BREAK_AFTER_EVERY, MIN_LONG_BREAK, MAX_LONG_BREAK,
-    SEND_START_HOUR, SEND_END_HOUR, GROQ_API_KEY, AI_MODEL,
-    SPAM_WORDS, EMAIL_PROMPT
+    ACCOUNTS_FILE,
+    STATE_FILE,
+    MESSAGE_LOG_FILE,
+    BOOK_CSV,
+    SMTP_SERVER,
+    SMTP_PORT,
+    START_DAILY_LIMIT,
+    END_DAILY_LIMIT,
+    MIN_CYCLE_SLEEP,
+    MAX_CYCLE_SLEEP,
+    MIN_SEND_DELAY,
+    MAX_SEND_DELAY,
+    LONG_BREAK_AFTER_EVERY,
+    MIN_LONG_BREAK,
+    MAX_LONG_BREAK,
+    SEND_START_HOUR,
+    SEND_END_HOUR,
+    GROQ_API_KEY,
+    AI_MODEL,
+    SPAM_WORDS,
+    EMAIL_PROMPT,
+    BASE_DIR,
 )
 from backend.utils.helpers import load_json, save_json
 
@@ -25,12 +41,25 @@ logger = logging.getLogger(__name__)
 class WarmupEngine:
     def __init__(self):
         self.stop_event = threading.Event()
-        self.client = Groq(api_key=GROQ_API_KEY)
+        self._groq_client: Groq | None = None
         self.senders = []
         self.receivers = []
         self.state = {}
         self.message_log = {}
         self.thread = None
+
+    def _get_groq(self) -> Groq:
+        if self._groq_client is None:
+            key = GROQ_API_KEY or os.getenv("GROQ_API_KEY")
+            if not key:
+                raise RuntimeError(
+                    "GROQ_API_KEY is missing. Add it to a file named .env in your project root "
+                    f"(this folder: {BASE_DIR}) — the same folder as run.py — with:\n"
+                    "  GROQ_API_KEY=your_key_here\n"
+                    "Do not put .env inside venv/Scripts/; the app does not load it from there."
+                )
+            self._groq_client = Groq(api_key=key)
+        return self._groq_client
 
     def load_data(self):
         # Load Senders from accounts.json
@@ -158,7 +187,7 @@ class WarmupEngine:
         
         for _ in range(3):
             try:
-                response = self.client.chat.completions.create(
+                response = self._get_groq().chat.completions.create(
                     model=AI_MODEL,
                     messages=[{"role": "user", "content": prompt}],
                     temperature=0.85
