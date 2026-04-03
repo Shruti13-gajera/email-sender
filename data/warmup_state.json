@@ -5,10 +5,13 @@
       "2026-04-03": 2
     },
     "reachtodarsh@advaitlab.cloud": {
-      "2026-04-03": 1
+      "2026-04-03": 2
     },
     "emilycarter@rebbitai.com": {
-      "2026-04-03": 1
+      "2026-04-03": 4
+    },
+    "shyam@advaitlab.cloud": {
+      "2026-04-03": 3
     }
   },
   "sent_pairs_today": {},
@@ -37,15 +40,52 @@
         "date": "2026-04-03",
         "sender": "emilycarter@rebbitai.com",
         "time": "2026-04-03 18:50:50"
+      },
+      {
+        "date": "2026-04-03",
+        "sender": "emilycarter@rebbitai.com",
+        "time": "2026-04-03 19:01:56"
+      },
+      {
+        "date": "2026-04-03",
+        "sender": "emilycarter@rebbitai.com",
+        "time": "2026-04-03 19:25:03"
+      },
+      {
+        "date": "2026-04-03",
+        "sender": "emilycarter@rebbitai.com",
+        "time": "2026-04-03 19:32:03"
+      },
+      {
+        "date": "2026-04-03",
+        "sender": "reachtodarsh@advaitlab.cloud",
+        "time": "2026-04-03 19:35:09"
+      }
+    ],
+    "shrutigajera6@gmail.com": [
+      {
+        "date": "2026-04-03",
+        "sender": "shyam@advaitlab.cloud",
+        "time": "2026-04-03 19:14:54"
+      },
+      {
+        "date": "2026-04-03",
+        "sender": "shyam@advaitlab.cloud",
+        "time": "2026-04-03 19:28:41"
+      },
+      {
+        "date": "2026-04-03",
+        "sender": "shyam@advaitlab.cloud",
+        "time": "2026-04-03 19:33:30"
       }
     ]
   },
   "domain_daily_counts": {
     "rebbitai.com": {
-      "2026-04-03": 3
+      "2026-04-03": 6
     },
     "advaitlab.cloud": {
-      "2026-04-03": 1
+      "2026-04-03": 5
     }
   },
   "global_receiver_index": 1,
@@ -54,10 +94,13 @@
       "2026-04-03": 2
     },
     "reachtodarsh@advaitlab.cloud": {
-      "2026-04-03": 1
+      "2026-04-03": 2
     },
     "emilycarter@rebbitai.com": {
-      "2026-04-03": 1
+      "2026-04-03": 4
+    },
+    "shyam@advaitlab.cloud": {
+      "2026-04-03": 3
     }
   }
 }

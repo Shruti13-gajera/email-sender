@@ -114,6 +114,17 @@ def track_click():
         return redirect(url)
     return "Link tracking active", 200
 
+@api_bp.route("/track/open")
+def track_open():
+    tid = request.args.get("tid")
+    url = request.args.get("url")
+    if tid:
+        update_log_status(tid, "Opened", "opened_at")
+    
+    if url:
+        return redirect(url)
+    return "Open tracking active", 200
+
 def update_log_status(tid, new_status, timestamp_field):
     logs = load_json(MESSAGE_LOG_FILE, {})
     if not isinstance(logs, dict): return

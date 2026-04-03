@@ -25,6 +25,18 @@
       "message_id": "<177522150906.13232.1270024307198170146@DESKTOP-QCKVII4>",
       "placement": "NOT_FOUND",
       "sent_at": "2026-04-03 18:35:18"
+    },
+    {
+      "receiver": "shrutigajera3105@outlook.com",
+      "subject": "Catching up on the Smith Account",
+      "body": "Hi Shruti, \n\nJust wanted to touch base with you on the Smith account. I know we discussed potential leads from the last industry conference, and I've been following up with contacts from the event. I also spoke with their marketing manager yesterday and she's interested in learning more about our strategy. I was thinking we could schedule a call to discuss their concerns and present a customized proposal next week, possibly on Wednesday afternoon. Do you have availability then?\n\nLooking forward to hearing your thoughts.\n\nDarshan",
+      "message_id": "<177522510804.7316.8604752085200096200@DESKTOP-QCKVII4>",
+      "tracking_id": "0862d0b5-b093-46e0-b167-7a724ecda399",
+      "placement": "NOT_FOUND",
+      "status": "Sent",
+      "sent_at": "2026-04-03 19:35:16",
+      "opened_at": null,
+      "clicked_at": null
     }
   ],
   "emilycarter@rebbitai.com": [
@@ -35,6 +47,80 @@
       "message_id": "<177522244826.19428.7621947531432255792@DESKTOP-QCKVII4>",
       "placement": "NOT_FOUND",
       "sent_at": "2026-04-03 18:50:57"
+    },
+    {
+      "receiver": "shrutigajera3105@outlook.com",
+      "subject": "Update on Marketing Strategy",
+      "body": "Hey Shruti,\n\nJust wanted to follow up on our discussion last week about the marketing strategy. I've been thinking a lot about our target audience and I'm still convinced that focusing on social media channels will really help us reach our goals. As a quick update, I sent out the proposal to our potential influencer partner yesterday and I'm waiting to hear back if they're interested in collaborating with us.\n\nAlso, I was wondering if you've had any luck getting an update on the budget allocation from management yet. I know we're on the same page about this, but I'd like to confirm before moving forward.\n\nLooking forward to hearing back from you.\n\nEmily",
+      "message_id": "<177522311400.5684.10995301175581309985@DESKTOP-QCKVII4>",
+      "tracking_id": "e12051d6-045c-409f-bb0e-9d652469632f",
+      "placement": "NOT_FOUND",
+      "status": "Opened",
+      "sent_at": "2026-04-03 19:02:03",
+      "opened_at": "2026-04-03 19:02:17",
+      "clicked_at": null
+    },
+    {
+      "receiver": "shrutigajera3105@outlook.com",
+      "subject": "Social Media Proposal Update",
+      "body": "Hey Shruti,\n\nI just wanted to follow up on our discussion last week about the marketing strategy. I've been thinking a lot about our target audience and I'm still convinced that focusing on social media channels will really help us reach our goals. As a quick update, I sent out the proposal to our potential influencer partner yesterday and I'm waiting to hear back if they're interested in collaborating with us. I also managed to get in touch with Alex from their team, and he seemed really enthusiastic about a potential partnership.\n\nAlso, I was wondering if you've had any luck getting an update on the budget allocation from management yet. I know we're on the same page about this, but I'd like to confirm before moving forward. Do you think we should reschedule our meeting for next week to discuss further?\n\nLooking forward to hearing back from you.\nEmily",
+      "message_id": "<177522448908.8748.4582329613804829955@DESKTOP-QCKVII4>",
+      "tracking_id": "ef9936c1-2ddf-4dc8-8cce-f778947e512a",
+      "placement": "NOT_FOUND",
+      "status": "Clicked",
+      "sent_at": "2026-04-03 19:25:10",
+      "opened_at": "2026-04-03 19:25:48",
+      "clicked_at": "2026-04-03 19:25:48"
+    },
+    {
+      "receiver": "shrutigajera3105@outlook.com",
+      "subject": "Marketing Strategy Next Steps",
+      "body": "Hi Shruti,\n\nI just wanted to follow up on our discussion last week about the marketing strategy. I've been thinking a lot about our target audience and I'm still convinced that focusing on social media channels will really help us reach our goals. As a quick update, I sent out the proposal to our potential influencer partner yesterday and I'm waiting to hear back if they're interested in collaborating with us. I also managed to get in touch with Alex from their team, and he seemed really enthusiastic about a potential partnership. Have you had a chance to review the proposal and share any thoughts with Alex yet?\n\nAlso, I was wondering if you've heard back from management about the budget allocation yet. We should touch base soon to confirm our next steps.\n\nLooking forward to hearing back from you.\nEmily",
+      "message_id": "<177522492115.6976.3207988972095842488@DESKTOP-QCKVII4>",
+      "tracking_id": "8412e57f-dfe1-4ac4-9853-854c3dd46ab9",
+      "placement": "NOT_FOUND",
+      "status": "Clicked",
+      "sent_at": "2026-04-03 19:32:10",
+      "opened_at": "2026-04-03 19:33:04",
+      "clicked_at": "2026-04-03 19:33:04"
+    }
+  ],
+  "shyam@advaitlab.cloud": [
+    {
+      "receiver": "shrutigajera6@gmail.com",
+      "subject": "Catching up on Marketing Strategy",
+      "body": "Hey Shruu,\n\nHow's life been treating you? I was just going over our previous meeting notes and thought it would be good to touch base on the progress of the social media campaign. I noticed we're still waiting to hear back from the influencer we reached out to last week - do you have an update on that front?\n\nWe've also seen a decent spike in engagement on our Twitter posts since we tweaked the hashtags. I was thinking we could explore other platforms, possibly TikTok or Reddit, to diversify our reach. What are your thoughts on that?\n\nLooking forward to hearing back from you and discussing further.\n\nDarsh",
+      "message_id": "<177522389188.12124.12153100409896062039@DESKTOP-QCKVII4>",
+      "tracking_id": "2aa8ae0c-7d54-483b-95bd-e81e74d799b6",
+      "placement": "NOT_FOUND",
+      "status": "Sent",
+      "sent_at": "2026-04-03 19:15:01",
+      "opened_at": null,
+      "clicked_at": null
+    },
+    {
+      "receiver": "shrutigajera6@gmail.com",
+      "subject": "Social Media Campaign Update",
+      "body": "Hey Shruu,\n\nI wanted to follow up on our previous discussion regarding the social media campaign. I noticed we still haven't received a response from the influencer we reached out to last week, so I've sent a gentle reminder. I'm expecting a reply by the end of the week.\n\nI've also been analyzing the recent engagement metrics, and the changes we made to the Twitter hashtags are showing a positive impact. I was thinking we could use this momentum to explore other platforms, like TikTok or Reddit, to further diversify our reach. Have you given any more thought to this idea?\n\nAlso, are you available for a brief call next Wednesday to discuss the campaign's progress and potential next steps?\n\nDarsh",
+      "message_id": "<177522471775.15596.17290164470223836515@DESKTOP-QCKVII4>",
+      "tracking_id": "8d1c2a01-3162-4167-a673-9cf43a3df967",
+      "placement": "NOT_FOUND",
+      "status": "Sent",
+      "sent_at": "2026-04-03 19:28:48",
+      "opened_at": null,
+      "clicked_at": null
+    },
+    {
+      "receiver": "shrutigajera6@gmail.com",
+      "subject": "Social Media Campaign Update & Next Steps",
+      "body": "Shruu,\n\nI just wanted to touch base and see if you've had a chance to think more about expanding our reach on other platforms. I know we've been discussing the idea of diversifying our presence, and the positive engagement metrics on Twitter are giving me confidence that it's worth exploring. I've been thinking that maybe we could start with a small pilot on TikTok to gauge interest and see if it aligns with our goals.\n\nI also wanted to confirm if next Wednesday still works for our call to discuss the campaign's progress and potential next steps. Let me know if there are any changes to your schedule.\n\nLooking forward to catching up then.\n\nDarsh",
+      "message_id": "<177522500851.7316.17080876334102840529@DESKTOP-QCKVII4>",
+      "tracking_id": "5d37f28a-2bc1-404c-bcbf-8cec3d4d1e33",
+      "placement": "NOT_FOUND",
+      "status": "Clicked",
+      "sent_at": "2026-04-03 19:33:37",
+      "opened_at": "2026-04-03 19:33:52",
+      "clicked_at": "2026-04-03 19:33:52"
     }
   ]
 }
