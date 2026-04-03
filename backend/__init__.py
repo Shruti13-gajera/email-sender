@@ -33,5 +33,7 @@ def create_app():
     def index():
         return {"status": "Backend API is running", "version": "1.0.0"}
 
-    print("\n🚀 Backend is running at http://127.0.0.1:5000\n")
+    from backend.config import TRACKING_BASE_URL
+    print(f"\n🚀 Backend is running at http://127.0.0.1:5000")
+    print(f"📡 Tracking URL: {TRACKING_BASE_URL}\n")
     return app

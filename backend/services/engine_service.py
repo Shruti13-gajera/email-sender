@@ -37,6 +37,7 @@ from backend.config import (
     SPAM_WORDS,
     EMAIL_PROMPT,
     BASE_DIR,
+    TRACKING_BASE_URL,
 )
 from backend.utils.helpers import load_json, save_json
 
@@ -224,23 +225,60 @@ class WarmupEngine:
         try:
             tracking_id = str(uuid.uuid4())
             
-            # Prepare HTML Body with Click and Open Tracking
-            html_body = body.replace("\n", "<br>")
-            
-            # Click Tracking: Replace links
+            # ✅ 1. Build plain-text version (always included for spam safety)
+            plain_body = body
+
+            # ✅ 3. Click Tracking — wrap any URLs found in the body
             def replace_link(match):
                 url = match.group(0)
-                encoded_url = urllib.parse.quote(url)
+                encoded_url = urllib.parse.quote(url, safe="")
                 return f"{TRACKING_BASE_URL}/track/click?tid={tracking_id}&url={encoded_url}"
 
             link_regex = r'https?://[^\s<>"]+|www\.[^\s<>"]+'
-            html_body = re.sub(link_regex, replace_link, html_body)
-            
-            # Open Tracking Pixel
+
+            # ✅ 2. Build Gmail-compatible HTML email body
+            # Convert plain text to HTML paragraphs
+            html_paragraphs = "".join(
+                f"<p style='margin:0 0 12px 0;'>{line.strip()}</p>"
+                for line in body.split("\n") if line.strip()
+            )
+
+            # Build tracked reply URL — logs as 'Opened'
+            reply_link_url = f"{TRACKING_BASE_URL}/track/open?tid={tracking_id}&url={urllib.parse.quote('mailto:' + sender['email'], safe='')}"
+
+            # ✅ 2. Tracking pixel — best-effort (Gmail may block, that's ok)
             pixel_url = f"{TRACKING_BASE_URL}/track/pixel.png?tid={tracking_id}"
-            html_body += f'<img src="{pixel_url}" width="1" height="1" style="display:none;" alt="">'
-            
-            # Construct Multipart Message
+
+            html_content = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin:0;padding:0;background-color:#ffffff;font-family:Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;">
+    <tr>
+      <td style="padding:24px 16px;">
+        <div style="max-width:560px;margin:0 auto;font-size:15px;line-height:1.65;color:#1a1a1a;">
+          {html_paragraphs}
+          <p style="margin:20px 0 0 0;font-size:14px;color:#555555;">
+            — {sender.get('name', sender['email'].split('@')[0])}
+          </p>
+          <p style="margin:16px 0 0 0;font-size:13px;">
+            <a href="{reply_link_url}" style="color:#1a73e8;text-decoration:none;">Reply</a>
+          </p>
+          <img src="{pixel_url}" width="1" height="1" style="display:none;border:0;outline:none;" alt="">
+        </div>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>"""
+
+            # Apply click tracking to any URLs inside the HTML
+            html_content = re.sub(link_regex, replace_link, html_content)
+
+            # ✅ Construct Multipart Message (plain first, html preferred by client)
             msg = MIMEMultipart("alternative")
             msg["Subject"] = subject
             msg["From"] = sender["email"]
@@ -249,8 +287,8 @@ class WarmupEngine:
             msg["Date"] = datetime.now().strftime("%a, %d %b %Y %H:%M:%S %z")
             msg["Message-ID"] = make_msgid()
 
-            msg.attach(MIMEText(body, "plain", "utf-8"))
-            msg.attach(MIMEText(f"<html><body>{html_body}</body></html>", "html", "utf-8"))
+            msg.attach(MIMEText(plain_body, "plain", "utf-8"))
+            msg.attach(MIMEText(html_content, "html", "utf-8"))
 
             with smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=30) as server:
                 server.starttls()
@@ -274,7 +312,7 @@ class WarmupEngine:
             self.state["receiver_history"][rec_email].append({"date": today, "sender": email, "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
             self.state["receiver_history"][rec_email] = self.state["receiver_history"][rec_email][-200:]
 
-            # Placement Check
+            # Placement Check (only for internal accounts)
             time.sleep(7)
             placement = "NOT_FOUND"
             status = "Sent"
